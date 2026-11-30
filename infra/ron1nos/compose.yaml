@@ -20,6 +20,11 @@ services:
     # Si può riscaricare in ogni momento, quindi niente backup.
     volumes:
       - workout-catalog:/data/workout-catalog
+      # File manager e link di download (DL-012, DL-013): la stessa cartella
+      # di qBittorrent (infra/torrent), in scrittura. L'utente del container
+      # è 1000, come il PUID di qBittorrent. Attivo con FILES_DIR=/downloads
+      # nel .env.
+      - ${DOWNLOADS_DIR:-/srv/downloads}:/downloads
       # Foto delle ricette generate da image-chef nel dojo (NUT-036): la
       # cartella `foto-ricette` della cartella di lavoro del dojo, in sola
       # lettura. Senza DOJO_FOTO_DIR è una cartella vuota qui accanto.
