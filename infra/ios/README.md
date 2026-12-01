@@ -65,6 +65,25 @@ Non serve lanciarla dopo un merge: `ios-autobuild` controlla main ogni 5
 minuti e compila da solo. Il suo log:
 `docker compose -f infra/ios/compose.yaml logs -f ios-autobuild`.
 
+## Segreti dell'app
+
+I repo delle app sono pubblici, quindi un token dentro l'app non sta nel
+codice: sta in `IOS_DIR/segreti/<bundle id>/`, e `build` ne copia il
+contenuto sopra i sorgenti, con lo stesso percorso, prima di compilare. Per
+ron1nOS iOS è `IOS_DIR/segreti/home.ron1n.ios/Sources/Ron1nKit/Incorporati+Build.swift`:
+
+```swift
+extension Incorporati {
+  public static let dallaBuild = Incorporati(
+    tokenApp: "r1n_…",  // creato dalle Impostazioni della dashboard
+    accesso: CredenzialiAccesso(clientId: "…", clientSecret: "…"))  // ~/.cf-home/ron1nos-ios.json
+}
+```
+
+Senza la cartella l'app esce con i segreti vuoti e si accede a mano. Chi
+scarica l'IPA da `ios.ron1n.space/sidestore` può estrarre i segreti: la
+cartella è fuori da Access, per SideStore.
+
 ## Aggiornamenti con SideStore
 
 Ogni build di main finisce anche in `IOS_DIR/builds/sidestore`, con la
