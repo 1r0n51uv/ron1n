@@ -237,6 +237,14 @@ cmd_build() {
     info "manca $plist: versione lasciata a xtool"
   fi
 
+  # I segreti dell'app (un token) non stanno nel repo, che è pubblico: sono
+  # file in IOS_DIR/segreti/<bundle id>, copiati sopra i sorgenti con lo
+  # stesso percorso (IOSB-006).
+  if [ -n "$bundle" ] && [ -d "$WORK/segreti/$bundle" ]; then
+    cp -R "$WORK/segreti/$bundle/." "$SRC/" || die "copia dei segreti fallita"
+    info "segreti di $bundle copiati sui sorgenti"
+  fi
+
   step "Build"
   xtool dev build --ipa --configuration release ||
     die "build fallita: l'errore è sopra"

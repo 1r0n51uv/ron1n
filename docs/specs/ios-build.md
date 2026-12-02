@@ -141,3 +141,19 @@ Accettazione:
       commit e nella source.
 - [x] Immagine del builder `xtool-1.22.2-r4`: sul server serve
       `git pull --ff-only` e `./infra.sh up`.
+
+### IOSB-006 · Segreti dell'app fuori dal repo
+
+Stato: in corso · Richiesta del proprietario il 2026-12-01
+
+Il repo di un'app è pubblico, ma l'app deve avere dentro un segreto (il
+token di ron1nOS iOS) senza che lo si incolli ogni volta.
+
+Accettazione:
+
+- [ ] Se esiste `IOS_DIR/segreti/<bundle id>`, `build` ne copia il
+      contenuto sopra i sorgenti clonati, con lo stesso percorso, prima di
+      compilare. Senza la cartella non cambia niente.
+- [ ] I file non entrano mai nel repo né nel log: il builder scrive solo
+      che i segreti sono stati copiati.
+- [ ] `infra/ios/README.md` spiega la cartella e il file di ron1nOS iOS.

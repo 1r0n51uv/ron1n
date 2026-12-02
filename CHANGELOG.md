@@ -4,6 +4,10 @@ Cosa cambia nel hub ron1n (documentazione, `infra/`, script del server), il
 giorno più recente in alto. Ogni PR aggiunge la sua riga in cima, sotto il
 giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
+## 2026-12-01
+
+- Il builder iOS copia i file di `IOS_DIR/segreti/<bundle id>` sopra i sorgenti prima di compilare, per mettere nell'app un segreto senza metterlo nel repo pubblico (IOSB-006)
+
 ## 2026-11-12
 
 - ron1nOS monta in sola lettura la cartella delle foto del dojo e riceve `HERMES_URL`, `HERMES_API_KEY` e `RECIPE_PHOTOS_DIR` per le foto delle ricette generate da image-chef (ROOM-016) ([#70](https://github.com/1r0n51uv/ron1n/pull/70))
