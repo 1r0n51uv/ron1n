@@ -24,7 +24,6 @@ CF_HOME=${CF_HOME:-$HOME/.cf-home}
 CF_ENV=${CF_ENV:-$CF_HOME/.env}
 CF_API=${CF_API:-https://api.cloudflare.com/client/v4}
 
-TUNNEL=ron1n
 APP=ron1n
 TOKEN_NAME=ron1nos-ios
 SESSIONE=730h
@@ -106,6 +105,10 @@ scrivi() {
 # id NOME: l'id dell'oggetto con quel nome in un elenco su stdin.
 id_per_nome() { jq -r --arg n "$1" '[.result[]? | select(.name == $n)][0].id // empty'; }
 
+# Il tunnel si chiama come il dominio (ron1n.space), come l'ha creato la
+# dashboard: con un altro nome lo script ne crea uno nuovo e sposta il CNAME
+# su un tunnel senza connettori, e i siti rispondono 1033.
+TUNNEL=${CF_TUNNEL:-$DOMINIO}
 step "Tunnel $TUNNEL"
 tunnel_id=$(api GET "$ACC/cfd_tunnel?is_deleted=false&name=$TUNNEL" | id_per_nome "$TUNNEL")
 if [ -n "$tunnel_id" ]; then
