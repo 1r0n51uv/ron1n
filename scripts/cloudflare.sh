@@ -31,6 +31,9 @@ SESSIONE=730h
 # SETUP-011: source e IPA per SideStore, che non sa fare il login di Access.
 APP_STORE="ron1n · SideStore"
 POLICY_PUBBLICA="ron1n · pubblico"
+# DL-013: i link di download firmati di ron1nOS si aprono senza login.
+APP_LINK="ron1n · Link download"
+PERCORSO_LINK="/api/v1/downloads/files/shared"
 
 info() { printf '    %s\n' "$*"; }
 step() { printf '\033[1;31m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
@@ -201,6 +204,21 @@ corpo=$(jq -nc --arg n "$APP_STORE" --arg d "ios.$DOMINIO/sidestore" --arg p "$p
 store_id=$(api GET "$ACC/access/apps" | id_per_nome "$APP_STORE")
 if [ -n "$store_id" ]; then
   scrivi PUT "$ACC/access/apps/$store_id" "$corpo" >/dev/null
+  info "aggiornata"
+else
+  scrivi POST "$ACC/access/apps" "$corpo" >/dev/null
+  info "creata"
+fi
+
+# Solo `shared/<firma>`: la firma HMAC è il permesso, un link sbagliato o
+# scaduto è 404. Il resto di home.DOMINIO resta dietro Access.
+step "Access: eccezione per i link di download su home.$DOMINIO$PERCORSO_LINK"
+corpo=$(jq -nc --arg n "$APP_LINK" --arg d "home.$DOMINIO$PERCORSO_LINK" --arg p "$p_pubblica" \
+  '{type: "self_hosted", name: $n, domain: $d, app_launcher_visible: false,
+    policies: [{id: $p, precedence: 1}]}')
+link_id=$(api GET "$ACC/access/apps" | id_per_nome "$APP_LINK")
+if [ -n "$link_id" ]; then
+  scrivi PUT "$ACC/access/apps/$link_id" "$corpo" >/dev/null
   info "aggiornata"
 else
   scrivi POST "$ACC/access/apps" "$corpo" >/dev/null

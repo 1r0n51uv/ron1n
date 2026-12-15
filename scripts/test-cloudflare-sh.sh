@@ -122,6 +122,8 @@ check "primo giro: le due policy nell'applicazione" \
   test "$(jq -c '[.[0].policies[].id]' "$STATE/app.json")" = '["policy-0","policy-1"]'
 check "primo giro: eccezione solo sulla cartella di SideStore" \
   test "$(jq -r '.[1].domain' "$STATE/app.json")" = "ios.ron1n.space/sidestore"
+check "primo giro: eccezione solo sui link di download" \
+  test "$(jq -r '.[2].domain' "$STATE/app.json")" = "home.ron1n.space/api/v1/downloads/files/shared"
 check "primo giro: policy bypass per tutti" \
   test "$(jq -c '.[2] | [.decision, .include]' "$STATE/policy.json")" = '["bypass",[{"everyone":{}}]]'
 check "primo giro: l'eccezione usa la policy pubblica" \
@@ -138,7 +140,7 @@ run
 check "rilancio: nessuna creazione" test "$(calls POST)" = 0
 check "rilancio: un solo tunnel" test "$(jq length "$STATE/tunnel.json")" = 1
 check "rilancio: tre sole policy" test "$(jq length "$STATE/policy.json")" = 3
-check "rilancio: due sole applicazioni" test "$(jq length "$STATE/app.json")" = 2
+check "rilancio: tre sole applicazioni" test "$(jq length "$STATE/app.json")" = 3
 check "rilancio: secret invariato" test "$(jq -r .client_secret "$CF_HOME/ron1nos-ios.json")" = SEGRETO-1
 
 # Rotazione del secret.

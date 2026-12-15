@@ -140,7 +140,9 @@ gratuito.
    ```
 
 5. Lo script apre anche, e solo, `ios.DOMINIO/sidestore`: la source di
-   SideStore con le sue IPA (SETUP-011).
+   SideStore con le sue IPA (SETUP-011), e
+   `home.DOMINIO/api/v1/downloads/files/shared`: i link di download di
+   ron1nOS (DL-013), che valgono per la firma e non chiedono il login.
 6. Le credenziali dell'app iOS sono in `~/.cf-home/ron1nos-ios.json`:
    copiale dal telefono, mai in una chat. Per cambiarle,
    `scripts/cloudflare.sh --ruota`. Alla fine cancella l'API token.
