@@ -126,10 +126,25 @@ Accettazione:
       lo usano, e ripartono solo quei servizi.
 - [ ] Una voce mancante, vuota o che romperebbe il file ferma tutto, senza
       toccare niente.
-- [ ] La raccolta Consultazione non si applica mai.
+- [ ] Le voci con `applica: false` non si scrivono mai nei `.env`.
 - [ ] Un riavvio non riuscito si riprova al giro dopo.
 - [ ] Con il vault spento i servizi partono con l'ultimo valore.
 - [ ] Nessun valore finisce nei log.
+
+### INFRA-008 · Credenziali cifrate sul disco
+
+Stato: in corso · Richiesta del proprietario il 2026-12-22
+
+Accettazione:
+
+- [ ] Ogni `.env` nominato nella mappa, e quello del vault, sul disco è
+      cifrato; in chiaro sta solo in RAM.
+- [ ] Dopo un riavvio si riaprono da soli; `infra.sh` non ne crea uno nuovo al
+      posto di uno chiuso.
+- [ ] Un file modificato a mano si cifra al giro dopo, e uno vuoto non prende
+      il posto di quello buono.
+- [ ] Un valore nuovo entra nel vault con `--metti`, mai dalla riga di comando.
+- [ ] Le voci hanno nomi `Dove · Cosa` e una categoria.
 
 ## Note
 

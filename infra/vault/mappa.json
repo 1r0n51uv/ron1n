@@ -1,8 +1,42 @@
 [
   {
+    "id": "hermes-webui",
+    "categoria": "Dojo",
+    "nome": "Dojo · Accesso WebUI",
+    "uri": "https://dojo.ron1n.space",
+    "applica": true,
+    "note": "La password con cui entri nella WebUI del dojo.",
+    "destinazioni": [
+      {
+        "file": "dojo:rooms/lab/webui.env",
+        "chiave": "HERMES_WEBUI_PASSWORD"
+      }
+    ]
+  },
+  {
+    "id": "hermes-dashboard",
+    "categoria": "Dojo",
+    "nome": "Dojo · Accesso dashboard",
+    "uri": "https://hermes.ron1n.space",
+    "applica": true,
+    "note": "Utente e password della dashboard di Hermes.",
+    "destinazioni": [
+      {
+        "file": "dojo:rooms/lab/dashboard.env",
+        "chiave": "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD"
+      },
+      {
+        "file": "dojo:rooms/lab/dashboard.env",
+        "chiave": "HERMES_DASHBOARD_BASIC_AUTH_USERNAME",
+        "campo": "utente"
+      }
+    ]
+  },
+  {
     "id": "telegram-chopper",
-    "raccolta": "Servizi",
-    "nome": "Telegram · bot di Chopper",
+    "categoria": "Dojo",
+    "nome": "Dojo · Bot Telegram di Chopper",
+    "applica": true,
     "note": "Si rigenera su @BotFather con /revoke. Poi incolla qui il nuovo.",
     "destinazioni": [
       {
@@ -12,9 +46,44 @@
     ]
   },
   {
+    "id": "hermes-api",
+    "categoria": "Dojo",
+    "nome": "Dojo · Chiave API di Hermes",
+    "applica": true,
+    "note": "Una chiave casuale: la usano WebUI, agenti e ron1nOS. Basta cambiarla qui. Solo lettere e numeri.",
+    "destinazioni": [
+      {
+        "file": "dojo:rooms/lab/webui.env",
+        "chiave": "API_SERVER_KEY"
+      },
+      {
+        "file": "dojo:rooms/lab/webui.env",
+        "chiave": "HERMES_WEBUI_GATEWAY_API_KEY"
+      },
+      {
+        "file": "infra/ron1nos/.env",
+        "chiave": "HERMES_API_KEY"
+      }
+    ]
+  },
+  {
+    "id": "hermes-dashboard-firma",
+    "categoria": "Dojo",
+    "nome": "Dojo · Firma sessioni della dashboard",
+    "applica": true,
+    "note": "Valore casuale. Cambiarlo chiude le sessioni aperte.",
+    "destinazioni": [
+      {
+        "file": "dojo:rooms/lab/dashboard.env",
+        "chiave": "HERMES_DASHBOARD_BASIC_AUTH_SECRET"
+      }
+    ]
+  },
+  {
     "id": "cloudflare-image-chef",
-    "raccolta": "Servizi",
-    "nome": "Cloudflare · Workers AI (Image Chef)",
+    "categoria": "Dojo",
+    "nome": "Dojo · Token Cloudflare di Image Chef",
+    "applica": true,
     "note": "dash.cloudflare.com > My Profile > API Tokens, solo permesso Workers AI. Nel campo utente c'è l'Account ID.",
     "destinazioni": [
       {
@@ -29,45 +98,31 @@
     ]
   },
   {
-    "id": "cloudflare-account",
-    "raccolta": "Servizi",
-    "nome": "Cloudflare · gestione del dominio",
-    "note": "Usato da scripts/cloudflare.sh per tunnel, DNS e Access.",
+    "id": "ron1nos-chopper",
+    "categoria": "Dojo",
+    "nome": "Dojo · Token ron1nOS di Chopper",
+    "applica": true,
+    "note": "Si crea dalle Impostazioni di ron1nOS. Revoca lì quello vecchio.",
     "destinazioni": [
       {
-        "file": "~/.cf-home/.env",
-        "chiave": "CLOUDFLARE_API_TOKEN"
+        "file": "dojo:dojo.env",
+        "chiave": "CHOPPER_RON1NOS_TOKEN"
       }
     ]
   },
   {
-    "id": "cloudflare-tunnel",
-    "raccolta": "Servizi",
-    "nome": "Cloudflare · tunnel",
-    "note": "Se è sbagliato i siti *.ron1n.space non si raggiungono da fuori.",
-    "destinazioni": [
-      {
-        "file": "infra/tunnel/.env",
-        "chiave": "TUNNEL_TOKEN"
-      }
-    ]
-  },
-  {
-    "id": "github-ios",
-    "raccolta": "Servizi",
-    "nome": "GitHub · build iOS",
-    "note": "github.com > Settings > Fine-grained tokens, Contents in sola lettura.",
-    "destinazioni": [
-      {
-        "file": "infra/ios/.env",
-        "chiave": "GITHUB_TOKEN"
-      }
-    ]
+    "id": "ios-cloudflare-access",
+    "categoria": "ron1nOS",
+    "nome": "ron1nOS · Accesso Cloudflare dell'app iOS",
+    "applica": false,
+    "note": "Per l'app sul telefono: Impostazioni > Accesso. Utente = Client ID, password = Client Secret. Si cambia sul server con scripts/cloudflare.sh --ruota.",
+    "destinazioni": []
   },
   {
     "id": "yazio",
-    "raccolta": "Servizi",
-    "nome": "YAZIO",
+    "categoria": "ron1nOS",
+    "nome": "ron1nOS · Accesso YAZIO",
+    "applica": true,
     "note": "Email e password dell'account YAZIO: cambiale prima nell'app, poi qui.",
     "destinazioni": [
       {
@@ -82,9 +137,36 @@
     ]
   },
   {
+    "id": "yazio-app",
+    "categoria": "ron1nOS",
+    "nome": "ron1nOS · Chiave dell'app YAZIO",
+    "applica": true,
+    "note": "Uguale per tutti: cambia solo se YAZIO la cambia.",
+    "destinazioni": [
+      {
+        "file": "infra/ron1nos/.env",
+        "chiave": "YAZIO_CLIENT_SECRET"
+      }
+    ]
+  },
+  {
+    "id": "ron1nos-link",
+    "categoria": "ron1nOS",
+    "nome": "ron1nOS · Firma link di download",
+    "applica": true,
+    "note": "Valore casuale. Cambiarlo annulla i link già condivisi.",
+    "destinazioni": [
+      {
+        "file": "infra/ron1nos/.env",
+        "chiave": "FILES_LINK_SECRET"
+      }
+    ]
+  },
+  {
     "id": "qbittorrent",
-    "raccolta": "Servizi",
-    "nome": "qBittorrent",
+    "categoria": "Server",
+    "nome": "Server · Accesso qBittorrent",
+    "applica": true,
     "note": "Vale per la pagina di qBittorrent e per ron1nOS.",
     "destinazioni": [
       {
@@ -108,106 +190,49 @@
     ]
   },
   {
-    "id": "ron1nos-chopper",
-    "raccolta": "Servizi",
-    "nome": "ron1nOS · token di Chopper",
-    "note": "Si crea dalle Impostazioni di ron1nOS. Revoca lì quello vecchio.",
+    "id": "github-ios",
+    "categoria": "Server",
+    "nome": "Server · Token GitHub build iOS",
+    "applica": true,
+    "note": "github.com > Settings > Fine-grained tokens, Contents in sola lettura.",
     "destinazioni": [
       {
-        "file": "dojo:dojo.env",
-        "chiave": "CHOPPER_RON1NOS_TOKEN"
+        "file": "infra/ios/.env",
+        "chiave": "GITHUB_TOKEN"
       }
     ]
   },
   {
-    "id": "hermes-api",
-    "raccolta": "Servizi",
-    "nome": "Hermes · chiave API del dojo",
-    "note": "Una chiave casuale: la usano WebUI, agenti e ron1nOS. Basta cambiarla qui. Solo lettere e numeri.",
+    "id": "cloudflare-account",
+    "categoria": "Server",
+    "nome": "Server · Token gestione Cloudflare",
+    "applica": true,
+    "note": "Usato da scripts/cloudflare.sh per tunnel, DNS e Access.",
     "destinazioni": [
       {
-        "file": "dojo:rooms/lab/webui.env",
-        "chiave": "API_SERVER_KEY"
-      },
-      {
-        "file": "dojo:rooms/lab/webui.env",
-        "chiave": "HERMES_WEBUI_GATEWAY_API_KEY"
-      },
-      {
-        "file": "infra/ron1nos/.env",
-        "chiave": "HERMES_API_KEY"
+        "file": "~/.cf-home/.env",
+        "chiave": "CLOUDFLARE_API_TOKEN"
       }
     ]
   },
   {
-    "id": "hermes-webui",
-    "raccolta": "Servizi",
-    "nome": "Hermes · WebUI (dojo.ron1n.space)",
-    "note": "La password con cui entri nella WebUI del dojo.",
+    "id": "cloudflare-tunnel",
+    "categoria": "Server",
+    "nome": "Server · Token tunnel Cloudflare",
+    "applica": true,
+    "note": "Se è sbagliato i siti *.ron1n.space non si raggiungono da fuori.",
     "destinazioni": [
       {
-        "file": "dojo:rooms/lab/webui.env",
-        "chiave": "HERMES_WEBUI_PASSWORD"
-      }
-    ]
-  },
-  {
-    "id": "hermes-dashboard",
-    "raccolta": "Servizi",
-    "nome": "Hermes · dashboard (hermes.ron1n.space)",
-    "note": "Utente e password della dashboard di Hermes.",
-    "destinazioni": [
-      {
-        "file": "dojo:rooms/lab/dashboard.env",
-        "chiave": "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD"
-      },
-      {
-        "file": "dojo:rooms/lab/dashboard.env",
-        "chiave": "HERMES_DASHBOARD_BASIC_AUTH_USERNAME",
-        "campo": "utente"
-      }
-    ]
-  },
-  {
-    "id": "hermes-dashboard-firma",
-    "raccolta": "Servizi",
-    "nome": "Hermes · firma delle sessioni della dashboard",
-    "note": "Valore casuale. Cambiarlo chiude le sessioni aperte.",
-    "destinazioni": [
-      {
-        "file": "dojo:rooms/lab/dashboard.env",
-        "chiave": "HERMES_DASHBOARD_BASIC_AUTH_SECRET"
-      }
-    ]
-  },
-  {
-    "id": "ron1nos-link",
-    "raccolta": "Servizi",
-    "nome": "ron1nOS · firma dei link di download",
-    "note": "Valore casuale. Cambiarlo annulla i link già condivisi.",
-    "destinazioni": [
-      {
-        "file": "infra/ron1nos/.env",
-        "chiave": "FILES_LINK_SECRET"
-      }
-    ]
-  },
-  {
-    "id": "yazio-app",
-    "raccolta": "Servizi",
-    "nome": "YAZIO · chiave pubblica dell'app",
-    "note": "Uguale per tutti: cambia solo se YAZIO la cambia.",
-    "destinazioni": [
-      {
-        "file": "infra/ron1nos/.env",
-        "chiave": "YAZIO_CLIENT_SECRET"
+        "file": "infra/tunnel/.env",
+        "chiave": "TUNNEL_TOKEN"
       }
     ]
   },
   {
     "id": "postgres-admin",
-    "raccolta": "Consultazione",
-    "nome": "Postgres · amministratore",
+    "categoria": "Non modificare",
+    "nome": "Database · Password amministratore",
+    "applica": false,
     "note": "NON cambiarla qui: va cambiata prima dentro Postgres. Il server non applica questa voce.",
     "destinazioni": [
       {
@@ -218,8 +243,9 @@
   },
   {
     "id": "postgres-ron1nos",
-    "raccolta": "Consultazione",
-    "nome": "Postgres · utente ron1nos",
+    "categoria": "Non modificare",
+    "nome": "Database · Password di ron1nOS",
+    "applica": false,
     "note": "NON cambiarla qui: va cambiata prima dentro Postgres e in DATABASE_URL. Il server non applica questa voce.",
     "destinazioni": [
       {
@@ -230,8 +256,9 @@
   },
   {
     "id": "ron1nos-documenti",
-    "raccolta": "Consultazione",
-    "nome": "ron1nOS · cifratura dei Documenti",
+    "categoria": "Non modificare",
+    "nome": "ron1nOS · Chiave dei Documenti",
+    "applica": false,
     "note": "NON cambiarla: i documenti salvati non si aprirebbero più. Qui serve come copia.",
     "destinazioni": [
       {
@@ -242,8 +269,9 @@
   },
   {
     "id": "ron1nos-yazio-cifratura",
-    "raccolta": "Consultazione",
-    "nome": "ron1nOS · cifratura del login YAZIO",
+    "categoria": "Non modificare",
+    "nome": "ron1nOS · Chiave del token YAZIO",
+    "applica": false,
     "note": "Copia. Se cambia va rifatto il collegamento a YAZIO.",
     "destinazioni": [
       {
@@ -254,8 +282,9 @@
   },
   {
     "id": "ron1nos-codice",
-    "raccolta": "Consultazione",
-    "nome": "ron1nOS · impronta del codice di accesso",
+    "categoria": "Non modificare",
+    "nome": "ron1nOS · Impronta del codice di accesso",
+    "applica": false,
     "note": "Non è il codice a 4 cifre ma la sua impronta: si rigenera con npm run auth:hash. Copia.",
     "destinazioni": [
       {

@@ -2,10 +2,9 @@
 // sole librerie di Node. Le voci sono cifrate da chi le scrive: il server
 // Vaultwarden non le può leggere, quindi si decifrano qui.
 //
-//   prepara          crea account, organizzazione e raccolte; da stdin le voci
-//                    da importare [{id, raccolta, nome, utente, valore, note}]
-//   leggi            stampa {id: {valore, utente}} della raccolta Servizi e
-//                    di Consultazione
+//   prepara          crea account, organizzazione, categorie e voci, e mette in
+//                    ordine quelle che ci sono; le voci arrivano da stdin
+//   leggi            stampa {id: {valore, utente}} di tutte le voci con un id
 //   invita EMAIL     dà a un account esistente la proprietà dell'organizzazione
 //
 // Non è la CLI di Bitwarden perché quella rifiuta un server in HTTP, e qui si
@@ -14,6 +13,7 @@ import {
   constants,
   createCipheriv,
   createDecipheriv,
+  createHash,
   createHmac,
   generateKeyPairSync,
   pbkdf2Sync,
@@ -27,7 +27,6 @@ const URL_BASE = process.env.VAULT_URL
 const EMAIL = (process.env.VAULT_EMAIL ?? '').trim().toLowerCase()
 const PASSWORD = process.env.VAULT_PASSWORD ?? ''
 const ORG = 'ron1n'
-const RACCOLTE = ['Servizi', 'Consultazione']
 const ITERAZIONI = 600_000
 const DISPOSITIVO = '6f2d1c1e-0d0b-4c55-9a55-726f6e316e00'
 
@@ -169,7 +168,7 @@ async function creaOrg(pubblica) {
     billingEmail: EMAIL,
     key: cifraRsa(chiaveOrg, pubblica),
     keys: coppiaRsa(chiaveOrg).corpo,
-    collectionName: cifraTesto(RACCOLTE[0], chiaveOrg),
+    collectionName: cifraTesto('Server', chiaveOrg),
     planType: 0,
   })
 }
@@ -202,8 +201,13 @@ async function stdin() {
   return t
 }
 
+// Porta le voci allo stato descritto in stdin: [{id, categoria, nome, note,
+// uri, utente, valore, forza}]. Crea categorie (raccolte) e voci che mancano;
+// di quelle che ci sono cambia nome, note, sito e categoria. Il valore di una
+// voce esistente cambia solo con `forza`, e quello di prima va nella sua
+// cronologia. Le voci non nominate non si toccano.
 async function prepara() {
-  const daImportare = JSON.parse((await stdin()) || '[]')
+  const volute = JSON.parse((await stdin()) || '[]')
   let s
   try {
     s = await entra()
@@ -218,13 +222,13 @@ async function prepara() {
     await creaOrg(da64(publicKey))
     s = await entra()
   }
-  const { org, chiaveOrg } = s
+  const { org, chiaveOrg, sync } = s
   const raccolte = Object.fromEntries(
-    s.sync.collections
+    sync.collections
       .filter((c) => c.organizationId === org.id)
       .map((c) => [decifraTesto(c.name, chiaveOrg), c.id]),
   )
-  for (const nome of RACCOLTE) {
+  for (const nome of new Set(volute.map((v) => v.categoria))) {
     if (raccolte[nome]) continue
     const c = await api('POST', `/api/organizations/${org.id}/collections`, {
       name: cifraTesto(nome, chiaveOrg),
@@ -233,24 +237,84 @@ async function prepara() {
     })
     raccolte[nome] = c.id
   }
-  const gia = voci(s)
-  let nuove = 0
-  for (const v of daImportare) {
-    if (gia[v.id]) continue
-    await api('POST', '/api/ciphers/create', {
-      cipher: {
+  const esistenti = {}
+  for (const v of sync.ciphers) {
+    if (v.organizationId !== org.id || v.deletedDate) continue
+    const chiave = v.key ? decifra(v.key, chiaveOrg) : chiaveOrg
+    const id = campo(v, 'id', chiave)
+    if (id) esistenti[id] = { v, chiave }
+  }
+  const conta = { nuove: 0, aggiornate: 0 }
+  for (const w of volute) {
+    const { v, chiave } = esistenti[w.id] ?? { chiave: chiaveOrg }
+    const c = (t) => cifraTesto(t, chiave)
+    const uris = w.uri
+      ? [{ uri: c(w.uri), match: null, uriChecksum: c(b64(createHash('sha256').update(w.uri).digest())) }]
+      : (v?.login?.uris ?? null)
+    if (!v) {
+      if (!w.valore) throw new Error(`${w.nome}: voce nuova senza valore`)
+      await api('POST', '/api/ciphers/create', {
+        cipher: {
+          type: 1,
+          organizationId: org.id,
+          name: c(w.nome),
+          notes: c(w.note),
+          login: { username: c(w.utente), password: c(w.valore), uris },
+          fields: [{ type: 0, name: c('id'), value: c(w.id) }],
+        },
+        collectionIds: [raccolte[w.categoria]],
+      })
+      conta.nuove++
+      continue
+    }
+    const login = { ...v.login, uris }
+    let cronologia = v.passwordHistory ?? null
+    if (w.forza && w.valore && w.valore !== decifraTesto(v.login.password, chiave)) {
+      const ora = new Date().toISOString()
+      if (v.login.password) {
+        cronologia = [{ password: v.login.password, lastUsedDate: ora }, ...(cronologia ?? [])].slice(0, 5)
+      }
+      login.password = c(w.valore)
+      login.passwordRevisionDate = ora
+    }
+    if (w.forza && w.utente) login.username = c(w.utente)
+    const uguale =
+      decifraTesto(v.name, chiave) === w.nome &&
+      decifraTesto(v.notes, chiave) === (w.note ?? '') &&
+      decifraTesto(v.login.uris?.[0]?.uri, chiave) ===
+        (w.uri ?? decifraTesto(v.login.uris?.[0]?.uri, chiave)) &&
+      login.password === v.login.password &&
+      login.username === v.login.username
+    const messa = v.collectionIds.length === 1 && v.collectionIds[0] === raccolte[w.categoria]
+    if (!uguale) {
+      await api('PUT', `/api/ciphers/${v.id}`, {
         type: 1,
         organizationId: org.id,
-        name: cifraTesto(v.nome, chiaveOrg),
-        notes: cifraTesto(v.note, chiaveOrg),
-        login: { username: cifraTesto(v.utente, chiaveOrg), password: cifraTesto(v.valore, chiaveOrg) },
-        fields: [{ type: 0, name: cifraTesto('id', chiaveOrg), value: cifraTesto(v.id, chiaveOrg) }],
-      },
-      collectionIds: [raccolte[v.raccolta]],
-    })
-    nuove++
+        folderId: v.folderId,
+        favorite: v.favorite,
+        reprompt: v.reprompt,
+        key: v.key,
+        name: c(w.nome),
+        notes: c(w.note),
+        login,
+        fields: v.fields,
+        passwordHistory: cronologia,
+      })
+    }
+    if (!messa) {
+      await api('PUT', `/api/ciphers/${v.id}/collections`, { collectionIds: [raccolte[w.categoria]] })
+    }
+    if (!uguale || !messa) conta.aggiornate++
   }
-  console.log(`voci importate: ${nuove}, già presenti: ${daImportare.length - nuove}`)
+  // Le raccolte della prima versione, solo se ormai vuote.
+  const dopo = await api('GET', '/api/sync?excludeDomains=true')
+  for (const nome of ['Servizi', 'Consultazione']) {
+    const id = raccolte[nome]
+    if (!id || volute.some((v) => v.categoria === nome)) continue
+    if (dopo.ciphers.some((v) => v.collectionIds?.includes(id))) continue
+    await api('DELETE', `/api/organizations/${org.id}/collections/${id}`)
+  }
+  console.log(`voci nuove: ${conta.nuove}, aggiornate: ${conta.aggiornate}, in tutto ${volute.length}`)
 }
 
 async function invita(email) {

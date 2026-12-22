@@ -144,6 +144,11 @@ env_create() {
   dir=$1
   shift
   [ -f "$dir/compose.yaml" ] || return 0
+  # Un collegamento che non porta a niente è un .env cifrato e non aperto: ne
+  # nascerebbe uno nuovo con password diverse.
+  if [ -L "$dir/.env" ] && [ ! -f "$dir/.env" ]; then
+    die "$dir/.env è cifrato e non si apre: scripts/cassaforte.py apri"
+  fi
   [ -f "$dir/.env" ] && return 0
   [ -f "$dir/.env.example" ] || die "manca $dir/.env.example"
   [ -w "$dir" ] || die "non posso scrivere in $dir: rilancia con sudo"
@@ -246,9 +251,20 @@ check_folder() {
   done
 }
 
+# Dopo un riavvio i .env cifrati vanno rimessi in RAM (INFRA-008).
+open_envs() {
+  for f in "$INFRA"/*/.env; do
+    if [ -L "$f" ] && [ ! -f "$f" ]; then
+      "$ROOT/scripts/cassaforte.py" apri || die "non riesco ad aprire i .env cifrati"
+      return
+    fi
+  done
+}
+
 cmd_up() {
   stacks=$(select_stacks "$@")
   check_docker
+  open_envs
   # shellcheck disable=SC2086 # un nome di stack per parola
   check_folder $stacks
   find_owner
@@ -292,6 +308,7 @@ cmd_up() {
 cmd_down() {
   stacks=$(select_stacks "$@")
   check_docker
+  open_envs
   # shellcheck disable=SC2086 # un nome di stack per parola
   check_folder $stacks
   step "Spegnimento"

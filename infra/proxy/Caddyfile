@@ -49,6 +49,12 @@ http://*.{$DOMINIO} {
 		reverse_proxy dojo-dashboard:9119
 	}
 
+	# WebUI del dojo, per scrivere agli agenti. Ha la sua password.
+	@dojo host dojo.{$DOMINIO}
+	handle @dojo {
+		reverse_proxy dojo-webui:8787
+	}
+
 	# Un nome che non è di nessun servizio.
 	handle {
 		respond "Sito sconosciuto" 404

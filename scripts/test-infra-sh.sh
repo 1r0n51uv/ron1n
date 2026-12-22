@@ -142,6 +142,20 @@ check "INFRA_FORZA=1: si sposta qui" run up ron1nos
 unset INFRA_FORZA
 DOVE=$repo/infra
 
+# INFRA-008: un .env cifrato e chiuso non va mai ricreato da capo.
+ln -s "$tmp/non-esiste" "$repo/infra/torrent/.env.nuovo"
+mv "$repo/infra/torrent/.env" "$tmp/torrent.env"
+mv "$repo/infra/torrent/.env.nuovo" "$repo/infra/torrent/.env"
+mkdir -p "$repo/scripts"
+printf '#!/bin/sh\nexit 1\n' >"$repo/scripts/cassaforte.py"
+chmod +x "$repo/scripts/cassaforte.py"
+if run up torrent; then ko ".env chiuso: up si ferma"; else ok ".env chiuso: up si ferma"; fi
+check ".env chiuso: non ne nasce uno nuovo" test -L "$repo/infra/torrent/.env"
+printf '#!/bin/sh\ncp "%s" "%s"\n' "$tmp/torrent.env" "$tmp/non-esiste" >"$repo/scripts/cassaforte.py"
+check ".env chiuso: si apre e parte" run up torrent
+rm "$repo/infra/torrent/.env"
+mv "$tmp/torrent.env" "$repo/infra/torrent/.env"
+
 # Senza token il tunnel non parte, e lo dice.
 sed -i "s|^TUNNEL_TOKEN=.*|TUNNEL_TOKEN=|" "$repo/infra/tunnel/.env"
 run up tunnel
