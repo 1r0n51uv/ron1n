@@ -123,6 +123,29 @@ check "versione non nel CHANGELOG: commit" test "$note" = "- Terzo (#3)"
 pubblica "$tmp/app.ipa" Ron1nOS home.ron1n.ios 0.1.3 3 def5678 "$(printf 'riga "uno"\nriga due')" >/dev/null
 check "note nella source" test "$(jq -r '.apps[0].versions[0].localizedDescription' "$src")" = "$(printf 'riga "uno"\nriga due')"
 
+# App in una sottocartella (IOSB-007): si compila solo se cambia lei.
+mono=$tmp/mono
+mkdir -p "$mono/ios"
+(
+  cd "$mono"
+  git init -q -b main
+  git config user.email test@esempio.it
+  git config user.name test
+  echo uno >ios/app && git add . && git commit -q -m "App"
+  git rev-parse --short=7 HEAD >"$tmp/app1"
+  echo web >web && git add . && git commit -q -m "Solo web"
+)
+export IOS_REPO="$mono" SOTTO=ios
+if da_compilare "$(cat "$tmp/app1")"; then ko "solo web: non si compila"; else ok "solo web: non si compila"; fi
+check "mai pubblicato: si compila" da_compilare ""
+check "commit sconosciuto: si compila" da_compilare 1234567
+(cd "$mono" && echo due >ios/app && git commit -qam "App due")
+check "cambia la sottocartella: si compila" da_compilare "$(cat "$tmp/app1")"
+note=$(cd "$mono/ios" && note_versione 0.1.9 "$(cat "$tmp/app1")")
+check "note solo dai commit dell'app" test "$note" = "- App due"
+export SOTTO=
+check "senza sottocartella si compila sempre" da_compilare "$(cat "$tmp/app1")"
+
 [ "$fails" = 0 ] || {
   echo "$fails test falliti"
   exit 1

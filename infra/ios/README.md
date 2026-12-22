@@ -18,7 +18,9 @@ In `.env`:
 - `IOS_DIR`: cartella dell'host per Xcode.xip, SDK, sorgenti e IPA,
   `/srv/ron1n-ios` di default. Servono una decina di GB liberi: non in
   `/var`.
-- `IOS_REPO`: il repo dell'app, `ron1nos-ios` di default.
+- `IOS_REPO`: il repo dell'app, `ron1nOS` di default.
+- `IOS_SOTTOCARTELLA`: la cartella dell'app nel repo, `ios` di default; vuota
+  se è alla radice. `ios-autobuild` compila solo quando cambia lei.
 - `GITHUB_TOKEN`: per un repo privato. Su GitHub, **Settings → Developer
   settings → Fine-grained tokens**, solo il repo dell'app, permesso
   **Contents: Read-only**. Vuoto per un repo pubblico.
@@ -62,7 +64,9 @@ sempre l'ultima. Restano le ultime 5 build. Il numero di build è il numero
 di commit e la versione diventa `major.minor.<commit>`: sale da sola.
 
 Non serve lanciarla dopo un merge: `ios-autobuild` controlla main ogni 5
-minuti e compila da solo. Il suo log:
+minuti e compila da solo. Per metterlo in pausa su un server basta un
+`compose.override.yaml` accanto a `compose.yaml` che gli dà un profilo
+(`profiles: ["autobuild"]`). Il suo log:
 `docker compose -f infra/ios/compose.yaml logs -f ios-autobuild`.
 
 ## Segreti dell'app
