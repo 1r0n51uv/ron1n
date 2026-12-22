@@ -55,6 +55,13 @@ http://*.{$DOMINIO} {
 		reverse_proxy dojo-webui:8787
 	}
 
+	# Il vault non passa da qui: si va al suo indirizzo su Tailscale, che si
+	# apre solo dai tuoi dispositivi.
+	@vault host vault.{$DOMINIO}
+	handle @vault {
+		redir {$VAULT_URL} 302
+	}
+
 	# Un nome che non è di nessun servizio.
 	handle {
 		respond "Sito sconosciuto" 404

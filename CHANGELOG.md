@@ -6,6 +6,7 @@ giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
 ## 2026-12-22
 
+- `vault.ron1n.space` porta al vault su Tailscale
 - Le credenziali sul disco sono cifrate (`scripts/cassaforte.py`) e in chiaro solo in RAM; il vault ha categorie e nomi coerenti, e `vault-sync.py --metti` aggiunge un valore dal server (INFRA-008)
 - Caddy pubblica la WebUI del dojo su `dojo.ron1n.space`
 - Source iOS: la versione di Nuvio + IPTV porta anche il numero di build, perché build diverse escono con lo stesso nome (IOSB-008)
