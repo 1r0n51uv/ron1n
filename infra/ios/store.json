@@ -1,0 +1,15 @@
+{
+  "name": "ron1n",
+  "subtitle": "Le app di casa",
+  "identifier": "space.ron1n.store",
+  "tintColor": "#FF2A2A",
+  "apps": [
+    { "tipo": "nostra", "bundle": "home.ron1n.ios", "file": "Ron1nOS.json" },
+    {
+      "tipo": "source",
+      "bundle": "com.nuvio.iptv.app",
+      "url": "https://raw.githubusercontent.com/CoreyHayward/NuvioPlusIPTV-IOS/ios-source/distribution/source.json",
+      "scaricaDa": "https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/download/"
+    }
+  ]
+}

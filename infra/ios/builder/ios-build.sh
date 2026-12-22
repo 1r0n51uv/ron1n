@@ -4,7 +4,7 @@
 #   sdk            installa l'SDK iOS dall'unico .xip in /work
 #   build [ref]    compila IOS_REPO al ref dato (default main) in un'IPA
 #                  non firmata, in /work/builds; da main la pubblica anche
-#                  nella source di SideStore (IOSB-003)
+#                  nella source (IOSB-003, IOSB-008)
 #   segui          resta acceso e compila main a ogni commit nuovo
 #                  (IOSB-004), è il servizio ios-autobuild
 #
@@ -15,16 +15,16 @@ set -eu
 WORK=${WORK:-/work}
 BUILDS=$WORK/builds
 SRC=$WORK/src
-# La source di SideStore e le sue IPA: l'unica parte della pagina fuori da
-# Cloudflare Access (SETUP-011), perché SideStore non sa fare il login.
-STORE=$BUILDS/sidestore
+# La source delle app e le nostre IPA: l'unica parte della pagina fuori da
+# Cloudflare Access (SETUP-011), perché gli store non sanno fare il login.
+STORE=$BUILDS/store
 KEEP=5
 IOS_URL=${IOS_URL:-https://ios.ron1n.space}
 INTERVALLO=${IOS_INTERVALLO:-300}
 # Cartella dell'app dentro IOS_REPO; vuota se l'app è alla radice (IOSB-007).
 SOTTO=${IOS_SOTTOCARTELLA:-}
 SOTTO=${SOTTO%/}
-# L'icona dell'app nella source: SideStore rifiuta una source senza iconURL.
+# L'icona dell'app nella source: gli store rifiutano una source senza iconURL.
 ICON=${IOS_ICON:-/usr/local/share/ios-build/icon.png}
 
 info() { printf '    %s\n' "$*"; }
@@ -115,7 +115,7 @@ get_plist() {
 }
 
 # versiona PLIST N: il numero di build è N, il numero di commit di main, e
-# la versione diventa major.minor.N. Così sale a ogni commit e SideStore
+# la versione diventa major.minor.N. Così sale a ogni commit e lo store
 # vede l'aggiornamento (IOSB-003).
 versiona() {
   base=$(get_plist "$1" CFBundleShortVersionString)
@@ -134,9 +134,9 @@ json_str() {
     awk 'NR > 1 { printf "%s", "\\n" } { printf "%s", $0 }')"
 }
 
-# note_versione VERSIONE [DA]: le novità della versione per SideStore
+# note_versione VERSIONE [DA]: le novità della versione per lo store
 # (IOSB-005). Prima la sezione `## VERSIONE` del CHANGELOG.md dei sorgenti,
-# con i link Markdown ridotti al testo, perché SideStore non li mostra;
+# con i link Markdown ridotti al testo, perché lo store non li mostra;
 # se non c'è, i titoli dei commit dopo DA, l'ultimo pubblicato (al massimo
 # 20), o il solo ultimo commit. Si lancia dentro i sorgenti.
 note_versione() {
@@ -158,7 +158,7 @@ note_versione() {
 }
 
 # pubblica IPA APP BUNDLE VERSIONE BUILD SHA [NOTE]: copia l'IPA in STORE
-# e riscrive source.json nel formato delle source di AltStore e SideStore,
+# e scrive la scheda APP.json, nel formato delle source di AltStore,
 # con la sola ultima versione (IOSB-003) e le sue novità (IOSB-005).
 pubblica() {
   mkdir -p "$STORE"
@@ -167,42 +167,33 @@ pubblica() {
   mv "$STORE/$nome.tmp" "$STORE/$nome"
   size=$(wc -c <"$STORE/$nome" | tr -d ' ')
   data=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-  url=$IOS_URL/sidestore/$nome
-  icona=$IOS_URL/sidestore/icon.png
+  url=$IOS_URL/store/$nome
+  icona=$IOS_URL/store/icon.png
   [ -f "$ICON" ] && cp "$ICON" "$STORE/icon.png"
-  cat >"$STORE/source.json.tmp" <<JSON
+  cat >"$STORE/$2.json.tmp" <<JSON
 {
-  "name": "ron1n",
-  "identifier": "space.ron1n.ios",
-  "sourceURL": $(json_str "$IOS_URL/sidestore/source.json"),
+  "name": $(json_str "$2"),
+  "bundleIdentifier": $(json_str "$3"),
+  "developerName": "ron1n",
+  "localizedDescription": "App di ron1n compilata sul server di casa.",
   "iconURL": $(json_str "$icona"),
-  "apps": [
+  "version": $(json_str "$4"),
+  "versionDate": "$data",
+  "downloadURL": $(json_str "$url"),
+  "size": $size,
+  "versions": [
     {
-      "name": $(json_str "$2"),
-      "bundleIdentifier": $(json_str "$3"),
-      "developerName": "ron1n",
-      "localizedDescription": "App di ron1n compilata sul server di casa.",
-      "iconURL": $(json_str "$icona"),
       "version": $(json_str "$4"),
-      "versionDate": "$data",
+      "buildVersion": $(json_str "$5"),
+      "date": "$data",
+      "localizedDescription": $(json_str "${7:-Commit $6}"),
       "downloadURL": $(json_str "$url"),
-      "size": $size,
-      "versions": [
-        {
-          "version": $(json_str "$4"),
-          "buildVersion": $(json_str "$5"),
-          "date": "$data",
-          "localizedDescription": $(json_str "${7:-Commit $6}"),
-          "downloadURL": $(json_str "$url"),
-          "size": $size
-        }
-      ]
+      "size": $size
     }
-  ],
-  "news": []
+  ]
 }
 JSON
-  mv "$STORE/source.json.tmp" "$STORE/source.json"
+  mv "$STORE/$2.json.tmp" "$STORE/$2.json"
   printf '%s\n' "$6" >"$STORE/.commit"
   prune "$STORE" "$2"
 }
@@ -264,15 +255,15 @@ cmd_build() {
   mv "$BUILDS/$app.ipa.tmp" "$BUILDS/$app.ipa"
   prune "$BUILDS" "$app"
   info "$app-$sha.ipa, anche come $app.ipa"
-  info "dal telefono: $IOS_URL/$app.ipa, poi Apri con SideStore"
+  info "dal telefono: $IOS_URL/$app.ipa, poi Apri con lo store"
 
   # Solo main va nella source: un branch di prova non diventa un update.
   if [ "$ref" = main ] && [ -n "$VERSIONE" ] && [ -n "$bundle" ]; then
-    step "Source di SideStore"
+    step "Scheda per la source"
     prima=$(cat "$STORE/.commit" 2>/dev/null) || prima=
     note=$(note_versione "$VERSIONE" "$prima")
     pubblica "$1" "$app" "$bundle" "$VERSIONE" "$n" "$sha" "$note"
-    info "$IOS_URL/sidestore/source.json, versione $VERSIONE"
+    info "$app $VERSIONE: entra in $IOS_URL/store/source.json al prossimo giro di ios-store.py"
   fi
 }
 

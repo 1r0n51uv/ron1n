@@ -139,7 +139,7 @@ gratuito.
    ./infra.sh up tunnel
    ```
 
-5. Lo script apre anche, e solo, `ios.DOMINIO/sidestore`: la source di
+5. Lo script apre anche, e solo, `ios.DOMINIO/store`: la source di
    SideStore con le sue IPA (SETUP-011), e
    `home.DOMINIO/api/v1/downloads/files/shared`: i link di download di
    ron1nOS (DL-013), che valgono per la firma e non chiedono il login.
