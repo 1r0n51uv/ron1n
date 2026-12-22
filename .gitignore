@@ -8,3 +8,4 @@ node_modules
 infra/vault/.da-riavviare
 infra/vault/.vault-sync.lock
 __pycache__
+infra/vault/cifrati/

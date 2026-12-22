@@ -3,21 +3,25 @@
 
     scripts/vault-sync.py              applica i cambi e riavvia chi serve
     scripts/vault-sync.py --prova      dice cosa cambierebbe e basta
-    scripts/vault-sync.py --importa    primo avvio: crea l'account "server" e
-                                       mette nel vault i valori dei .env
+    scripts/vault-sync.py --importa    crea nel vault le voci della mappa che
+                                       mancano e ne riordina nomi e categorie
+    scripts/vault-sync.py --metti ID   cambia o aggiunge un valore, chiesto da
+                                       tastiera, e lo porta ai servizi
     scripts/vault-sync.py --invita EMAIL   ti rende proprietario della raccolta
     scripts/vault-sync.py --backup     copia del vault in ~/vault-backup
 
 Quale voce va in quale file lo dice infra/vault/mappa.json. Il vault è la
-fonte; i .env restano come copia, così i servizi partono anche se è spento.
-Se una voce manca o è vuota non si tocca niente. La raccolta Consultazione
-non si applica mai: sono chiavi che non basta scrivere in un .env.
+fonte; i .env restano come copia, cifrata su disco (cassaforte.py), così i
+servizi partono anche se è spento. Se una voce manca o è vuota non si tocca
+niente. Quelle con `applica: false` non si scrivono mai: sono chiavi che non
+basta cambiare in un .env.
 Non stampa mai un valore. Solo libreria standard.
 """
 
 import argparse
 import datetime
 import fcntl
+import getpass
 import json
 import os
 import re
@@ -27,25 +31,14 @@ import sys
 import time
 from pathlib import Path
 
-RADICE = Path(os.environ.get("RON1N_DIR") or Path(__file__).resolve().parent.parent)
-DOJO = Path(os.environ.get("DOJO_DIR", "/opt/ron1n-dojo"))
-VAULT = RADICE / "infra" / "vault"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cassaforte  # noqa: E402
+from cassaforte import DOJO, RADICE, VAULT, Errore, percorso  # noqa: E402
+
 RIGA = re.compile(r"^([A-Z][A-Z0-9_]*)=(.*)$")
 # In un .env di Compose il resto va fra apici, o $ e # cambierebbero senso.
 SEMPLICE = re.compile(r"[A-Za-z0-9_./:@+=,~-]+")
 COPIE = 14
-
-
-class Errore(Exception):
-    pass
-
-
-def percorso(nome: str) -> Path:
-    if nome.startswith("dojo:"):
-        return DOJO / nome[5:]
-    if nome.startswith("~/"):
-        return Path.home() / nome[2:]
-    return RADICE / nome
 
 
 def servizio(nome: str) -> str | None:
@@ -81,22 +74,18 @@ def scrivibile(nome: str, valore: str) -> str:
     return f"'{valore}'"
 
 
-def scrivi_env(f: Path, nuovi: dict[str, str]) -> None:
-    """Cambia o aggiunge le chiavi, lascia il resto com'è. Tutto o niente."""
+def scrivi_env(nome: str, nuovi: dict[str, str]) -> None:
+    """Cambia o aggiunge le chiavi, lascia il resto com'è. Su disco va cifrato."""
     mancano = dict(nuovi)
     righe = []
-    for r in f.read_text().splitlines():
+    for r in percorso(nome).read_text().splitlines():
         m = RIGA.match(r)
         if m and m[1] in nuovi:
             mancano.pop(m[1], None)
             r = f"{m[1]}={nuovi[m[1]]}"
         righe.append(r)
     righe += [f"{k}={v}" for k, v in mancano.items()]
-    tmp = f.with_name(f.name + ".vault-tmp")
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w") as h:
-        h.write("\n".join(righe) + "\n")
-    tmp.replace(f)
+    cassaforte.salva(nome, "\n".join(righe) + "\n")
 
 
 def compose(*args: str, dentro: str = "") -> str:
@@ -120,7 +109,7 @@ def cambi(voci: dict, regole: list[dict]) -> dict[str, dict[str, str]]:
     """{file: {chiave: valore da scrivere}}, solo dove il vault è diverso."""
     problemi, uscita = [], {}
     for v in regole:
-        if v["raccolta"] != "Servizi":
+        if not v["applica"]:
             continue
         for d in v["destinazioni"]:
             campo = d.get("campo", "valore")
@@ -165,7 +154,7 @@ def applica(prova: bool) -> None:
         return
     sospesi.write_text("\n".join(sorted(da_riavviare)))
     for f, chiavi in nuovi.items():
-        scrivi_env(percorso(f), chiavi)
+        scrivi_env(f, chiavi)
     errori = []
     for s in sorted(da_riavviare):
         try:
@@ -180,22 +169,40 @@ def applica(prova: bool) -> None:
     sospesi.unlink(missing_ok=True)
 
 
+def scheda(v: dict) -> dict:
+    return {k: v[k] for k in ("id", "categoria", "nome", "note", "uri") if k in v}
+
+
 def importa() -> None:
-    env = VAULT / ".env"
-    if not leggi_env(env).get("VAULT_SERVER_PASSWORD"):
-        scrivi_env(env, {"VAULT_SERVER_PASSWORD": secrets.token_urlsafe(36)})
+    """Crea quello che manca e mette in ordine nomi, note e categorie. I valori
+    già nel vault non cambiano."""
+    if not leggi_env(VAULT / ".env").get("VAULT_SERVER_PASSWORD"):
+        scrivi_env("infra/vault/.env", {"VAULT_SERVER_PASSWORD": secrets.token_urlsafe(36)})
     voci = []
     for v in mappa():
-        voce = {k: v[k] for k in ("id", "raccolta", "nome", "note")}
+        voce = scheda(v)
         for d in v["destinazioni"]:
             campo, f = d.get("campo", "valore"), percorso(d["file"])
             valore = leggi_env(f).get(d["chiave"], "") if f.is_file() else ""
             if voce.setdefault(campo, valore) != valore:
                 raise Errore(f"{v['nome']}: valori diversi nei .env, decidi prima quale vale")
-        if not voce.get("valore"):
-            raise Errore(f"{v['nome']}: nessun valore nei .env")
         voci.append(voce)
     print(cli("prepara", dentro=json.dumps(voci)).strip())
+
+
+def metti(ident: str, nome: str, categoria: str, note: str, utente: str) -> None:
+    """Un valore nel vault, da tastiera o da stdin: mai dalla riga di comando,
+    che si legge in `ps` e resta nella cronologia della shell."""
+    valore = getpass.getpass("Valore: ") if sys.stdin.isatty() else sys.stdin.read()
+    valore = valore.strip("\r\n")
+    if not valore:
+        raise Errore("valore vuoto")
+    v = next((scheda(x) for x in mappa() if x["id"] == ident), None)
+    if v is None:
+        if not nome or not categoria:
+            raise Errore(f"{ident} non è nella mappa: servono --nome e --categoria")
+        v = {"id": ident, "nome": nome, "categoria": categoria, "note": note}
+    print(cli("prepara", dentro=json.dumps([v | {"valore": valore, "utente": utente, "forza": True}])).strip())
 
 
 def backup() -> None:
@@ -222,6 +229,11 @@ def main() -> int:
     g.add_argument("--importa", action="store_true")
     g.add_argument("--backup", action="store_true")
     g.add_argument("--invita", metavar="EMAIL")
+    g.add_argument("--metti", metavar="ID")
+    p.add_argument("--nome", default="", help="per una voce che non è nella mappa")
+    p.add_argument("--categoria", default="")
+    p.add_argument("--note", default="")
+    p.add_argument("--utente", default="")
     a = p.parse_args()
     with open(VAULT / ".vault-sync.lock", "w") as blocco:
         try:
@@ -229,10 +241,15 @@ def main() -> int:
         except BlockingIOError:
             return 0
         try:
+            for r in cassaforte.apri():
+                print(f"{time.strftime('%F %T')} {r}")
             if a.importa:
                 importa()
             elif a.backup:
                 backup()
+            elif a.metti:
+                metti(a.metti, a.nome, a.categoria, a.note, a.utente)
+                applica(False)
             elif a.invita:
                 print(cli("invita", a.invita).strip())
             else:
