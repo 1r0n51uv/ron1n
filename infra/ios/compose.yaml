@@ -28,6 +28,7 @@ services:
     user: "${PUID:-1000}:${PGID:-1000}"
     environment: &builder-env
       IOS_REPO: ${IOS_REPO:?manca IOS_REPO in infra/ios/.env}
+      IOS_SOTTOCARTELLA: ${IOS_SOTTOCARTELLA:-}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       IOS_URL: ${IOS_URL:-https://ios.ron1n.space}
       IOS_INTERVALLO: ${IOS_INTERVALLO:-300}

@@ -157,3 +157,18 @@ Accettazione:
 - [ ] I file non entrano mai nel repo né nel log: il builder scrive solo
       che i segreti sono stati copiati.
 - [ ] `infra/ios/README.md` spiega la cartella e il file di ron1nOS iOS.
+
+### IOSB-007 · App in una sottocartella del repo
+
+Stato: in corso · Richiesta del proprietario il 2026-12-22
+
+L'app iOS di ron1nOS sta in `ios/` nel repo della dashboard. Il builder
+compila una cartella di un repo, non solo un repo intero.
+
+Accettazione:
+
+- [ ] `IOS_SOTTOCARTELLA` dice dov'è l'app in `IOS_REPO`; vuota, l'app è alla
+      radice come prima.
+- [ ] Segreti, `CHANGELOG.md` e `Info.plist` sono quelli della sottocartella;
+      il numero di build resta il numero di commit del repo.
+- [ ] `ios-autobuild` non compila un commit che non tocca la sottocartella.

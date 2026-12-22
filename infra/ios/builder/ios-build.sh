@@ -21,6 +21,9 @@ STORE=$BUILDS/sidestore
 KEEP=5
 IOS_URL=${IOS_URL:-https://ios.ron1n.space}
 INTERVALLO=${IOS_INTERVALLO:-300}
+# Cartella dell'app dentro IOS_REPO; vuota se l'app è alla radice (IOSB-007).
+SOTTO=${IOS_SOTTOCARTELLA:-}
+SOTTO=${SOTTO%/}
 # L'icona dell'app nella source: SideStore rifiuta una source senza iconURL.
 ICON=${IOS_ICON:-/usr/local/share/ios-build/icon.png}
 
@@ -148,9 +151,9 @@ note_versione() {
     fi
   fi
   if [ -n "${2:-}" ] && git cat-file -e "$2^{commit}" 2>/dev/null; then
-    git log --format='- %s' --max-count=20 "$2..HEAD"
+    git log --format='- %s' --max-count=20 "$2..HEAD" ${SOTTO:+-- .}
   else
-    git log --format='- %s' -1
+    git log --format='- %s' -1 ${SOTTO:+-- .}
   fi
 }
 
@@ -226,6 +229,8 @@ cmd_build() {
   git checkout --quiet "$ref" 2>/dev/null || die "ref sconosciuto: $ref"
   sha=$(git rev-parse --short=7 HEAD)
   n=$(git rev-list --count HEAD)
+  app_dir=$SRC${SOTTO:+/$SOTTO}
+  cd "$app_dir" 2>/dev/null || die "in $ref non c'è la cartella $SOTTO (IOS_SOTTOCARTELLA)"
   plist=$(sed -n 's/^infoPath: *//p' xtool.yml 2>/dev/null)
   plist=${plist:-Info.plist}
   bundle=$(sed -n 's/^bundleID: *//p' xtool.yml 2>/dev/null)
@@ -241,7 +246,7 @@ cmd_build() {
   # file in IOS_DIR/segreti/<bundle id>, copiati sopra i sorgenti con lo
   # stesso percorso (IOSB-006).
   if [ -n "$bundle" ] && [ -d "$WORK/segreti/$bundle" ]; then
-    cp -R "$WORK/segreti/$bundle/." "$SRC/" || die "copia dei segreti fallita"
+    cp -R "$WORK/segreti/$bundle/." "$app_dir/" || die "copia dei segreti fallita"
     info "segreti di $bundle copiati sui sorgenti"
   fi
 
@@ -276,19 +281,40 @@ remote_main() {
   git_auth ls-remote "$IOS_REPO" refs/heads/main 2>/dev/null | cut -c1-7
 }
 
+# da_compilare PUBBLICATO: con IOS_SOTTOCARTELLA main cambia anche per il
+# resto del repo. Esce 1 solo se la cartella dell'app è identica a quella del
+# commit PUBBLICATO; nel dubbio si compila (IOSB-007).
+da_compilare() {
+  [ -n "$SOTTO" ] && [ -n "$1" ] || return 0
+  copia=$(mktemp -d)
+  esito=0
+  # Senza i file: bastano commit e alberi.
+  if git_auth clone --quiet --bare --filter=blob:none "$IOS_REPO" "$copia" 2>/dev/null; then
+    prima=$(git -C "$copia" rev-parse --verify --quiet "$1:$SOTTO") || prima=
+    ora=$(git -C "$copia" rev-parse --verify --quiet "main:$SOTTO") || ora=
+    [ -z "$prima" ] || [ "$prima" != "$ora" ] || esito=1
+  fi
+  rm -rf "$copia"
+  return $esito
+}
+
 # Compila main ogni volta che cambia (IOSB-004). Una build fallita non si
 # ritenta finché non arriva un commit nuovo.
 cmd_segui() {
   [ -n "${IOS_REPO:-}" ] || die "manca IOS_REPO in infra/ios/.env"
-  info "controllo main di $IOS_REPO ogni $INTERVALLO s"
+  info "controllo main di $IOS_REPO${SOTTO:+, cartella $SOTTO,} ogni $INTERVALLO s"
+  visto=
   while :; do
     sha=$(remote_main) || sha=
     fatto=$(cat "$STORE/.commit" 2>/dev/null) || fatto=
     fallito=$(cat "$BUILDS/.fallito" 2>/dev/null) || fallito=
     if [ -z "$sha" ]; then
       info "$(date '+%F %T') GitHub non risponde, riprovo"
-    elif [ "$sha" != "$fatto" ] && [ "$sha" != "$fallito" ]; then
-      if ! (has_sdk); then
+    elif [ "$sha" != "$fatto" ] && [ "$sha" != "$fallito" ] && [ "$sha" != "$visto" ]; then
+      if ! da_compilare "$fatto"; then
+        visto=$sha
+        info "$(date '+%F %T') $sha non tocca $SOTTO: niente da compilare"
+      elif ! (has_sdk); then
         info "$(date '+%F %T') manca l'SDK iOS: lancia sdk (infra/ios/README.md)"
       elif (cmd_build main); then
         rm -f "$BUILDS/.fallito"
