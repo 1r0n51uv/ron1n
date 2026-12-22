@@ -103,9 +103,9 @@ SideStore, Feather…). Le app stanno in [`store.json`](store.json):
 risponde, o rimanda a un indirizzo diverso da `scaricaDa`, l'app resta com'era.
 
 Con `"conBuild": true` il numero di build entra nella versione
-(`1.1.0-beta.6.205`): serve per chi pubblica build diverse con lo stesso nome.
-L'IPA dichiara ancora la versione senza: se uno store rifiuta l'installazione o
-propone sempre l'aggiornamento, va tolto.
+(`1.1.0-beta.6.205`), nella source e dentro l'IPA: serve per chi pubblica build
+diverse con lo stesso nome. In questo caso l'IPA si scarica, si riscrive e si
+ripubblica da qui (le ultime 2).
 
 ```cron
 */30 * * * * /opt/ron1n/scripts/ios-store.py >>$HOME/ios-store.log 2>&1

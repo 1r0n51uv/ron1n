@@ -185,7 +185,9 @@ Accettazione:
 - [ ] `https://ios.DOMINIO/store/source.json` elenca le app di
       `infra/ios/store.json`, nel formato di AltStore; il vecchio
       `/sidestore` non c'è più.
-- [ ] Un'app di altri si legge dalla sua source; l'IPA non si ripubblica qui.
+- [ ] Un'app di altri si legge dalla sua source; l'IPA non si ripubblica qui,
+      tranne quando va riscritta la versione (`conBuild`): allora source e IPA
+      dicono lo stesso numero.
 - [ ] Un bundle id o un indirizzo di download inatteso si rifiuta.
 - [ ] Una fonte che non risponde non toglie l'app dall'elenco.
 - [ ] Una versione nuova compare entro 30 minuti.
