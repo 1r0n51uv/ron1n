@@ -232,9 +232,25 @@ make_networks() {
   done
 }
 
+# Due copie del repo sullo stesso server si rubano gli stack, perché per
+# Compose il progetto è lo stesso, e con .env diversi qualcosa si spegne senza
+# dirlo. Se uno degli stack $@ gira da un'altra cartella ci si ferma
+# (INFRA-005); INFRA_FORZA=1 lo sposta qui.
+check_folder() {
+  [ "${INFRA_FORZA:-0}" != 1 ] || return 0
+  for s in "$@"; do
+    altrove=$(containers "$s" '{{.Label "com.docker.compose.project.working_dir"}}' |
+      grep -vxF -e "$INFRA/$s" -e "" | head -n 1) || true
+    [ -z "$altrove" ] ||
+      die "lo stack $s gira da $altrove, non da questa copia del repo: lancia infra.sh da lì. Per spostarlo qui, con i .env già a posto: INFRA_FORZA=1"
+  done
+}
+
 cmd_up() {
   stacks=$(select_stacks "$@")
   check_docker
+  # shellcheck disable=SC2086 # un nome di stack per parola
+  check_folder $stacks
   find_owner
   CREATED=
 
@@ -276,6 +292,8 @@ cmd_up() {
 cmd_down() {
   stacks=$(select_stacks "$@")
   check_docker
+  # shellcheck disable=SC2086 # un nome di stack per parola
+  check_folder $stacks
   step "Spegnimento"
   # shellcheck disable=SC2086 # un nome di stack per parola
   for s in $(reverse $stacks); do

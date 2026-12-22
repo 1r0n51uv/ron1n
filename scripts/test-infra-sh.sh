@@ -47,13 +47,16 @@ case "$1 ${2:-}" in
   "network create") touch "$STATE/net-$3" ;;
   "ps -a")
     for s in $UP; do
-      case "$*" in *"project=$s "*) echo "$s-1" ;; esac
+      case "$*" in
+        *"project=$s "*working_dir*) echo "$DOVE/$s" ;;
+        *"project=$s "*) echo "$s-1" ;;
+      esac
     done
     ;;
 esac
 FAKE
 chmod +x "$bin/docker"
-export LOG="$tmp/log" STATE="$tmp" UP=""
+export LOG="$tmp/log" STATE="$tmp" UP="" DOVE="$repo/infra"
 PATH="$bin:$PATH"
 export PATH
 
@@ -125,6 +128,19 @@ check "down: stack spento non è un errore" grep -q "glances: già spento" "$tmp
 check "down: .env conservati" test -f "$repo/infra/postgres/.env"
 run down ron1nos
 check "down con nomi: solo quelli" test "$(order down)" = "ron1nos "
+
+# INFRA-005: stack accesi da un'altra copia del repo.
+DOVE=/altrove/infra
+if run up ron1nos; then ko "altra copia: up si ferma"; else ok "altra copia: up si ferma"; fi
+check "altra copia: dice da dove gira" grep -q "gira da /altrove/infra/ron1nos" "$tmp/out"
+check "altra copia: niente avviato" test -z "$(order up)"
+if run down ron1nos; then ko "altra copia: down si ferma"; else ok "altra copia: down si ferma"; fi
+check "altra copia: niente spento" test -z "$(order down)"
+check "altra copia: uno stack spento parte" run up glances
+export INFRA_FORZA=1
+check "INFRA_FORZA=1: si sposta qui" run up ron1nos
+unset INFRA_FORZA
+DOVE=$repo/infra
 
 # Senza token il tunnel non parte, e lo dice.
 sed -i "s|^TUNNEL_TOKEN=.*|TUNNEL_TOKEN=|" "$repo/infra/tunnel/.env"

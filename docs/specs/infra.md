@@ -85,6 +85,21 @@ Accettazione:
       spento.
 - [ ] Non cambia niente: non crea reti, `.env` né container.
 
+### INFRA-005 · Una sola copia accende gli stack
+
+Stato: in corso · Richiesta del proprietario il 2026-12-22
+
+Il 2 dicembre 2026 sei stack sono ripartiti da una seconda copia del repo, con
+`.env` incompleti: login, Documenti e YAZIO di ron1nOS si sono spenti senza un
+avviso.
+
+Accettazione:
+
+- [ ] `up` e `down` si fermano, senza toccare niente, se uno degli stack
+      richiesti gira da un'altra cartella, e dicono quale.
+- [ ] `INFRA_FORZA=1` li sposta nella copia da cui si lancia.
+- [ ] `status` funziona da qualunque copia.
+
 ## Note
 
 - Niente backup, per scelta del 2026-10-22: lo spegnimento non salva nulla.
