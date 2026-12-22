@@ -285,7 +285,7 @@
     "categoria": "Non modificare",
     "nome": "ron1nOS · Impronta del codice di accesso",
     "applica": false,
-    "note": "Non è il codice a 4 cifre ma la sua impronta: si rigenera con npm run auth:hash. Copia.",
+    "note": "Non è il codice a 4 cifre ma l'impronta di quello iniziale. Dall'app si reimposta da Impostazioni > Accesso, e allora vale quello nuovo, salvato nel database di ron1nOS.",
     "destinazioni": [
       {
         "file": "infra/ron1nos/.env",

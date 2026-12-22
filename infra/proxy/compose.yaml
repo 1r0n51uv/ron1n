@@ -8,6 +8,7 @@ services:
     restart: unless-stopped
     environment:
       DOMINIO: ${DOMINIO:?manca DOMINIO in infra/proxy/.env}
+      VAULT_URL: ${VAULT_URL:-https://home.${DOMINIO}}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
