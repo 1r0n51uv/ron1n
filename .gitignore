@@ -3,3 +3,8 @@
 !*.env.example
 
 node_modules
+
+# Stato di vault-sync.py
+infra/vault/.da-riavviare
+infra/vault/.vault-sync.lock
+__pycache__
