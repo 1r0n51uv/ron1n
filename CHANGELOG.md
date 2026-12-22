@@ -6,6 +6,7 @@ giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
 ## 2026-12-22
 
+- Source iOS: la versione di Nuvio + IPTV porta anche il numero di build, perché build diverse escono con lo stesso nome (IOSB-008)
 - Una source sola per le app iOS, `ios.ron1n.space/store/source.json`, al posto di quella di SideStore: ron1nOS e Nuvio + IPTV, ricomposta ogni 30 minuti da `scripts/ios-store.py` (IOSB-008)
 - Nuovo stack `vault`: Vaultwarden, raggiungibile solo da Tailscale, e `scripts/vault-sync.py`, che porta le credenziali dal vault ai `.env` e riavvia i servizi interessati (INFRA-006, INFRA-007)
 - `infra.sh up` e `down` si fermano se uno stack gira da un'altra copia del repo, e dicono quale; `INFRA_FORZA=1` lo sposta (INFRA-005)

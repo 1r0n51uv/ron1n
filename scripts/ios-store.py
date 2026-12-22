@@ -60,10 +60,15 @@ def controlla(app: dict, regola: dict, scarica_da: str) -> dict:
             raise Errore(f"download da un indirizzo inatteso: {v.get('downloadURL')}")
         if not v.get("version") or not isinstance(v.get("size"), int) or v["size"] <= 0:
             raise Errore("versione incompleta")
+    versioni = versioni[:VERSIONI]
+    if regola.get("conBuild"):
+        # Build diverse con lo stesso nome: senza il numero lo store non vede
+        # l'aggiornamento. L'IPA dentro dichiara ancora la versione senza.
+        versioni = [v | {"version": f"{v['version']}.{v['buildVersion']}"} for v in versioni]
     prima = versioni[0]
     # I campi in cima sono per i client vecchi: sempre quelli dell'ultima.
     return app | {
-        "versions": versioni[:VERSIONI], "version": prima["version"], "versionDate": prima.get("date", ""),
+        "versions": versioni, "version": prima["version"], "versionDate": prima.get("date", ""),
         "downloadURL": prima["downloadURL"], "size": prima["size"]}
 
 
