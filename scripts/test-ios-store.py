@@ -45,6 +45,16 @@ class Prove(unittest.TestCase):
         self.assertEqual((s["apps"][1]["version"], len(s["apps"][1]["versions"])), ("1.8", st.VERSIONI))
         self.assertEqual(s["sourceURL"], BASE + "/source.json")
 
+    def test_build_nella_versione(self):
+        self.conf["apps"][1]["conBuild"] = True
+        for i, v in enumerate(self.altra["apps"][0]["versions"]):
+            v |= {"version": "1.1.0-beta.6", "buildVersion": str(205 - i)}
+        a = self.componi()[0]["apps"][1]
+        self.assertEqual([a["version"], a["versions"][1]["version"]], ["1.1.0-beta.6.205", "1.1.0-beta.6.204"])
+        # La source di prima si riusa com'è: il numero non si aggiunge due volte.
+        self.altra = {"apps": []}
+        self.assertEqual(self.componi()[0]["apps"][1]["version"], "1.1.0-beta.6.205")
+
     def test_fonte_rotta_resta_com_era(self):
         self.componi()
 

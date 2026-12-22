@@ -8,6 +8,7 @@
     {
       "tipo": "source",
       "bundle": "com.nuvio.iptv.app",
+      "conBuild": true,
       "url": "https://raw.githubusercontent.com/CoreyHayward/NuvioPlusIPTV-IOS/ios-source/distribution/source.json",
       "scaricaDa": "https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/download/"
     }
