@@ -9,6 +9,7 @@
       "tipo": "source",
       "bundle": "com.nuvio.iptv.app",
       "conBuild": true,
+      "nota": "App di CoreyHayward (GPL-3.0), sorgenti su github.com/CoreyHayward/NuvioPlusIPTV-IOS. Qui cambia solo il numero di versione, a cui si aggiunge quello di build.",
       "url": "https://raw.githubusercontent.com/CoreyHayward/NuvioPlusIPTV-IOS/ios-source/distribution/source.json",
       "scaricaDa": "https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/download/"
     }

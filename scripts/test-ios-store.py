@@ -3,8 +3,10 @@
 
 import importlib.util
 import json
+import plistlib
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 qui = Path(__file__).resolve().parent
@@ -24,7 +26,8 @@ class Prove(unittest.TestCase):
     def setUp(self):
         t = tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)
-        self.store = Path(t.name)
+        self.store = Path(t.name) / "builds/store"
+        self.store.mkdir(parents=True)
         (self.store / "Nostra.json").write_text(json.dumps(app("it.nostra", BASE + "/")))
         (self.store / "a1.ipa").write_text("ipa")
         self.conf = {"name": "casa", "apps": [
@@ -45,15 +48,52 @@ class Prove(unittest.TestCase):
         self.assertEqual((s["apps"][1]["version"], len(s["apps"][1]["versions"])), ("1.8", st.VERSIONI))
         self.assertEqual(s["sourceURL"], BASE + "/source.json")
 
-    def test_build_nella_versione(self):
+    def ipa(self, url, dimensione, dove):
+        self.scaricate.append(url)
+        with zipfile.ZipFile(dove, "w") as z:
+            for nome, bundle in (("", self.bundle), ("PlugIns/W.appex/", self.bundle + ".w")):
+                p = {"CFBundleIdentifier": bundle, "CFBundleShortVersionString": "1.1.0-beta.6", "CFBundleVersion": "205"}
+                z.writestr(f"Payload/A.app/{nome}Info.plist", plistlib.dumps(p, fmt=plistlib.FMT_BINARY))
+            eseguibile = zipfile.ZipInfo("Payload/A.app/A")
+            eseguibile.external_attr = 0o100755 << 16
+            z.writestr(eseguibile, b"codice")
+
+    def con_build(self):
+        self.scaricate, self.bundle = [], "it.altra"
+        st.scarica_ipa = self.ipa
         self.conf["apps"][1]["conBuild"] = True
         for i, v in enumerate(self.altra["apps"][0]["versions"]):
             v |= {"version": "1.1.0-beta.6", "buildVersion": str(205 - i)}
+
+    def test_build_nella_versione_e_dentro_l_ipa(self):
+        self.con_build()
         a = self.componi()[0]["apps"][1]
-        self.assertEqual([a["version"], a["versions"][1]["version"]], ["1.1.0-beta.6.205", "1.1.0-beta.6.204"])
-        # La source di prima si riusa com'è: il numero non si aggiunge due volte.
-        self.altra = {"apps": []}
-        self.assertEqual(self.componi()[0]["apps"][1]["version"], "1.1.0-beta.6.205")
+        self.assertEqual([v["version"] for v in a["versions"]], ["1.1.0-beta.6.205", "1.1.0-beta.6.204"])
+        self.assertEqual(a["downloadURL"], BASE + "/it.altra-1.1.0-beta.6.205.ipa")
+        f = self.store / "it.altra-1.1.0-beta.6.205.ipa"
+        self.assertEqual(a["size"], f.stat().st_size)
+        with zipfile.ZipFile(f) as z:
+            for nome in ("Info.plist", "PlugIns/W.appex/Info.plist"):
+                p = plistlib.loads(z.read("Payload/A.app/" + nome))
+                self.assertEqual((p["CFBundleShortVersionString"], p["CFBundleVersion"]), ("1.1.0-beta.6.205", "205"))
+            self.assertEqual(z.getinfo("Payload/A.app/A").external_attr >> 16, 0o100755)
+            self.assertEqual(z.read("Payload/A.app/A"), b"codice")
+
+    def test_ipa_scaricata_una_volta_e_le_vecchie_tolte(self):
+        self.con_build()
+        (self.store / "it.altra-1.0.1.ipa").write_text("vecchia")
+        self.componi()
+        self.componi()
+        self.assertEqual(len(self.scaricate), 2)
+        self.assertEqual(len(list(self.store.glob("it.altra-*.ipa"))), 2)
+
+    def test_ipa_di_un_altra_app_rifiutata(self):
+        self.con_build()
+        self.bundle = "it.estranea"
+        s, avvisi = self.componi()
+        self.assertEqual(len(s["apps"]), 1)
+        self.assertIn("un'altra app", avvisi[0])
+        self.assertEqual(list(self.store.glob("it.altra-*.ipa")), [])
 
     def test_fonte_rotta_resta_com_era(self):
         self.componi()
