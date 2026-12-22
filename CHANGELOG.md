@@ -6,6 +6,7 @@ giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
 ## 2026-12-22
 
+- README rifatto: badge, tutti i progetti di oggi (via 1r0-pkm), schema del server e screenshot della pagina dei container
 - Source iOS: il numero di build di Nuvio + IPTV sta anche dentro l'IPA, così lo store non propone più lo stesso aggiornamento (IOSB-008)
 - Nuovo stack `containers`: una pagina su `containers.ron1n.space` per vedere, accendere, spegnere e riavviare i container (INFRA-009)
 - `vault.ron1n.space` porta al vault su Tailscale
