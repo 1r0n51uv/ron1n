@@ -294,7 +294,7 @@ Accettazione:
 
 - [ ] `scripts/cloudflare.sh` crea o aggiorna la policy riusabile
       "ron1n · pubblico" (Bypass, tutti) e l'applicazione Access
-      "ron1n · SideStore" sul percorso `ios.DOMINIO/sidestore`, che vale
+      "ron1n · Store" sul percorso `ios.DOMINIO/store`, che vale
       prima di quella su `*.DOMINIO`. Rilanciato non crea doppioni.
 - [ ] Bastano i permessi del token di SETUP-010. Tutto sul piano gratuito.
 - [ ] Nella cartella pubblica ci sono solo le IPA di main e la source: il

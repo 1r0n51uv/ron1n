@@ -120,8 +120,8 @@ check "primo giro: applicazione su *.ron1n.space" test "$(jq -r '.[0].domain' "$
 check "primo giro: sessione di un mese" test "$(jq -r '.[0].session_duration' "$STATE/app.json")" = 730h
 check "primo giro: le due policy nell'applicazione" \
   test "$(jq -c '[.[0].policies[].id]' "$STATE/app.json")" = '["policy-0","policy-1"]'
-check "primo giro: eccezione solo sulla cartella di SideStore" \
-  test "$(jq -r '.[1].domain' "$STATE/app.json")" = "ios.ron1n.space/sidestore"
+check "primo giro: eccezione solo sulla cartella della source" \
+  test "$(jq -r '.[1].domain' "$STATE/app.json")" = "ios.ron1n.space/store"
 check "primo giro: eccezione solo sui link di download" \
   test "$(jq -r '.[2].domain' "$STATE/app.json")" = "home.ron1n.space/api/v1/downloads/files/shared"
 check "primo giro: policy bypass per tutti" \

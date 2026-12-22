@@ -81,7 +81,7 @@ Accettazione:
       prima di compilare: `CFBundleVersion` = N e
       `CFBundleShortVersionString` = `major.minor.N`, con major e minor
       presi dal plist. A ogni commit la versione sale.
-- [ ] Una build di `main` copia l'IPA in `IOS_DIR/builds/sidestore` e
+- [ ] Una build di `main` copia l'IPA in `IOS_DIR/builds/store` e
       riscrive lì `source.json`, nel formato delle source di AltStore e
       SideStore: nome, bundle id (da `xtool.yml`), icona (`iconURL`,
       obbligatoria per SideStore, `icon.png` dall'immagine del builder: il
@@ -92,10 +92,10 @@ Accettazione:
       le versioni precedenti di SideStore. Una build di un altro ref non
       tocca la source.
 - [ ] La source si aggiunge in SideStore con
-      `https://ios.DOMINIO/sidestore/source.json`; l'indirizzo viene da
+      `https://ios.DOMINIO/store/source.json`; l'indirizzo viene da
       `IOS_URL` in `infra/ios/.env`, che il bootstrap ricava da
       `DOMINIO`. La cartella è fuori da Cloudflare Access (SETUP-011).
-- [ ] Anche in `sidestore` restano le ultime 5 IPA.
+- [ ] Anche in `store` restano le ultime 5 IPA.
 - [ ] Test senza xtool in `scripts/test-ios-build-sh.sh`, dentro
       `npm run check`: numero di versione, `source.json` con l'icona e pulizia.
 
@@ -172,3 +172,20 @@ Accettazione:
 - [ ] Segreti, `CHANGELOG.md` e `Info.plist` sono quelli della sottocartella;
       il numero di build resta il numero di commit del repo.
 - [ ] `ios-autobuild` non compila un commit che non tocca la sottocartella.
+
+### IOSB-008 · Una source per tutte le app
+
+Stato: in corso · Richiesta del proprietario il 2026-12-22
+
+Sostituisce la source della sola app di ron1nOS (IOSB-003): un elenco unico
+con app nostre e di altri, per FlareStore e i client simili.
+
+Accettazione:
+
+- [ ] `https://ios.DOMINIO/store/source.json` elenca le app di
+      `infra/ios/store.json`, nel formato di AltStore; il vecchio
+      `/sidestore` non c'è più.
+- [ ] Un'app di altri si legge dalla sua source; l'IPA non si ripubblica qui.
+- [ ] Un bundle id o un indirizzo di download inatteso si rifiuta.
+- [ ] Una fonte che non risponde non toglie l'app dall'elenco.
+- [ ] Una versione nuova compare entro 30 minuti.

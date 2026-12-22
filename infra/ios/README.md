@@ -8,7 +8,7 @@ Apple ID. Specifica: [`docs/specs/ios-build.md`](../../docs/specs/ios-build.md).
 | Servizio        | Cosa fa                                                                        |
 | --------------- | ------------------------------------------------------------------------------ |
 | `ios-builds`    | pagina `https://ios.ron1n.space` con le IPA, sempre accesa, dietro Access      |
-| `ios-autobuild` | compila main a ogni commit nuovo e aggiorna la source di SideStore             |
+| `ios-autobuild` | compila main a ogni commit nuovo e la mette nella source                       |
 | `ios-builder`   | Swift e xtool; si lancia a mano, non parte con `./infra.sh up` (profilo build) |
 
 ## Configurazione
@@ -85,24 +85,33 @@ extension Incorporati {
 ```
 
 Senza la cartella l'app esce con i segreti vuoti e si accede a mano. Chi
-scarica l'IPA da `ios.ron1n.space/sidestore` può estrarre i segreti: la
+scarica l'IPA da `ios.ron1n.space/store` può estrarre i segreti: la
 cartella è fuori da Access, per SideStore.
 
-## Aggiornamenti con SideStore
+## La source delle app
 
-Ogni build di main finisce anche in `IOS_DIR/builds/sidestore`, con la
-`source.json` per SideStore. Questa cartella è l'unica fuori da
-Cloudflare Access, perché SideStore non sa fare il login: la prepara
-`scripts/cloudflare.sh` (SETUP-011). Dentro non ci sono segreti.
+`https://ios.ron1n.space/store/source.json` è un elenco solo, nel formato di
+AltStore, da aggiungere una volta all'app con cui installi (FlareStore,
+SideStore, Feather…). Le app stanno in [`store.json`](store.json):
 
-In SideStore, una volta sola: **Sources → +** e
-`https://ios.ron1n.space/sidestore/source.json`. Da lì, a ogni nuova
-versione compare **Update** in **My Apps**: lo tocchi e SideStore scarica,
-firma e installa sopra quella vecchia, senza perdere i dati.
+| `tipo`   | Da dove viene                                                                                       |
+| -------- | --------------------------------------------------------------------------------------------------- |
+| `nostra` | compilata qui: ogni build di main lascia l'IPA e la sua scheda in `IOS_DIR/builds/store`            |
+| `source` | dalla source di chi la sviluppa; l'IPA si scarica dalle sue release di GitHub, non da questo server |
 
-Sotto ogni versione SideStore mostra le novità: la sezione della versione
-nel `CHANGELOG.md` dell'app o, se manca, i titoli dei commit nuovi
-(IOSB-005).
+`scripts/ios-store.py` la ricompone da cron ogni 30 minuti. Se una fonte non
+risponde, o rimanda a un indirizzo diverso da `scaricaDa`, l'app resta com'era.
+
+```cron
+*/30 * * * * /opt/ron1n/scripts/ios-store.py >>$HOME/ios-store.log 2>&1
+```
+
+La cartella `store` è l'unica fuori da Cloudflare Access, perché questi
+client non sanno fare il login: la prepara `scripts/cloudflare.sh` (SETUP-011).
+È pubblica, quindi un'IPA con dei segreti dentro non ci deve finire.
+
+Le novità di una nostra versione sono la sezione del `CHANGELOG.md` dell'app o,
+se manca, i titoli dei commit nuovi (IOSB-005).
 
 ## Installazione sul telefono
 

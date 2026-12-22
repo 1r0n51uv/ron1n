@@ -1,6 +1,6 @@
 #!/bin/sh
 # Test delle parti del builder iOS che non chiedono xtool (IOSB-003, IOSB-005):
-# numero di versione nell'Info.plist, source.json di SideStore con le novità
+# numero di versione nell'Info.plist, scheda per la source con le novità
 # della versione e pulizia delle IPA.
 set -eu
 
@@ -53,34 +53,32 @@ versiona "$tmp/Corto.plist" 7
 check "versione corta completata" test "$VERSIONE" = 2.0.7
 check "build aggiunta" test "$(get_plist "$tmp/Corto.plist" CFBundleVersion)" = 7
 
-# La source di SideStore.
+# La scheda dell'app per la source.
 printf 'ipa finta' >"$tmp/app.ipa"
 pubblica "$tmp/app.ipa" Ron1nOS home.ron1n.ios 0.1.19 19 abc1234 >/dev/null
-src=$WORK/builds/sidestore/source.json
-check "source.json valido" sh -c "jq -e . '$src' >/dev/null"
-check "IPA nella cartella pubblica" test -f "$WORK/builds/sidestore/Ron1nOS-abc1234.ipa"
-check "url della source" test "$(jq -r .sourceURL "$src")" = https://ios.esempio.it/sidestore/source.json
-check "bundle id" test "$(jq -r '.apps[0].bundleIdentifier' "$src")" = home.ron1n.ios
-check "versione e build" test "$(jq -r '.apps[0].versions[0] | "\(.version) \(.buildVersion)"' "$src")" = "0.1.19 19"
-check "url dell'IPA" test "$(jq -r '.apps[0].versions[0].downloadURL' "$src")" = https://ios.esempio.it/sidestore/Ron1nOS-abc1234.ipa
-check "icona dell'app" test "$(jq -r '.apps[0].iconURL' "$src")" = https://ios.esempio.it/sidestore/icon.png
-check "icona della source" test "$(jq -r .iconURL "$src")" = https://ios.esempio.it/sidestore/icon.png
-check "icona nella cartella pubblica" test -f "$WORK/builds/sidestore/icon.png"
-check "dimensione" test "$(jq -r '.apps[0].versions[0].size' "$src")" = 9
-check "campi per le versioni vecchie di SideStore" test "$(jq -r '.apps[0].version' "$src")" = 0.1.19
-check "commit pubblicato" test "$(cat "$WORK/builds/sidestore/.commit")" = abc1234
+src=$WORK/builds/store/Ron1nOS.json
+check "scheda valida" sh -c "jq -e . '$src' >/dev/null"
+check "IPA nella cartella pubblica" test -f "$WORK/builds/store/Ron1nOS-abc1234.ipa"
+check "bundle id" test "$(jq -r '.bundleIdentifier' "$src")" = home.ron1n.ios
+check "versione e build" test "$(jq -r '.versions[0] | "\(.version) \(.buildVersion)"' "$src")" = "0.1.19 19"
+check "url dell'IPA" test "$(jq -r '.versions[0].downloadURL' "$src")" = https://ios.esempio.it/store/Ron1nOS-abc1234.ipa
+check "icona dell'app" test "$(jq -r '.iconURL' "$src")" = https://ios.esempio.it/store/icon.png
+check "icona nella cartella pubblica" test -f "$WORK/builds/store/icon.png"
+check "dimensione" test "$(jq -r '.versions[0].size' "$src")" = 9
+check "campi per i client vecchi" test "$(jq -r '.version' "$src")" = 0.1.19
+check "commit pubblicato" test "$(cat "$WORK/builds/store/.commit")" = abc1234
 
 # Restano le ultime KEEP IPA.
 i=0
 while [ $i -lt 7 ]; do
   pubblica "$tmp/app.ipa" Ron1nOS home.ron1n.ios "0.1.$i" "$i" "sha$i" >/dev/null
-  touch -d "@$((1700000000 + i))" "$WORK/builds/sidestore/Ron1nOS-sha$i.ipa"
+  touch -d "@$((1700000000 + i))" "$WORK/builds/store/Ron1nOS-sha$i.ipa"
   i=$((i + 1))
 done
-prune "$WORK/builds/sidestore" Ron1nOS >/dev/null
-check "ultime $KEEP IPA" test "$(find "$WORK/builds/sidestore" -name 'Ron1nOS-*.ipa' | wc -l)" = "$KEEP"
-check "tenuta la più recente" test -f "$WORK/builds/sidestore/Ron1nOS-sha6.ipa"
-check "source sull'ultima" test "$(jq -r '.apps[0].version' "$src")" = 0.1.6
+prune "$WORK/builds/store" Ron1nOS >/dev/null
+check "ultime $KEEP IPA" test "$(find "$WORK/builds/store" -name 'Ron1nOS-*.ipa' | wc -l)" = "$KEEP"
+check "tenuta la più recente" test -f "$WORK/builds/store/Ron1nOS-sha6.ipa"
+check "source sull'ultima" test "$(jq -r '.version' "$src")" = 0.1.6
 
 check "testo con virgolette in JSON" test "$(json_str 'a"b\c')" = '"a\"b\\c"'
 check "a capo in JSON" test "$(json_str "$(printf 'uno\ndue')")" = '"uno\ndue"'
@@ -121,7 +119,7 @@ check "note dal CHANGELOG" test "$note" = "$(printf -- '- Tab bar a pillola in v
 note=$(cd "$repo" && note_versione 0.1.9 "")
 check "versione non nel CHANGELOG: commit" test "$note" = "- Terzo (#3)"
 pubblica "$tmp/app.ipa" Ron1nOS home.ron1n.ios 0.1.3 3 def5678 "$(printf 'riga "uno"\nriga due')" >/dev/null
-check "note nella source" test "$(jq -r '.apps[0].versions[0].localizedDescription' "$src")" = "$(printf 'riga "uno"\nriga due')"
+check "note nella source" test "$(jq -r '.versions[0].localizedDescription' "$src")" = "$(printf 'riga "uno"\nriga due')"
 
 # App in una sottocartella (IOSB-007): si compila solo se cambia lei.
 mono=$tmp/mono

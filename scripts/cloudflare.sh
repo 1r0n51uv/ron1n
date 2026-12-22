@@ -1,7 +1,7 @@
 #!/bin/sh
 # Prepara l'account Cloudflare per il server (SETUP-010): tunnel con il suo
 # instradamento, record DNS wildcard, Cloudflare Access con le due policy e
-# il service token dell'app iOS, più l'eccezione per la source di SideStore
+# il service token dell'app iOS, più l'eccezione per la source delle app
 # (SETUP-011). Si può rilanciare: ogni oggetto si cerca
 # per nome e si crea solo se manca, altrimenti si aggiorna.
 #
@@ -27,8 +27,9 @@ CF_API=${CF_API:-https://api.cloudflare.com/client/v4}
 APP=ron1n
 TOKEN_NAME=ron1nos-ios
 SESSIONE=730h
-# SETUP-011: source e IPA per SideStore, che non sa fare il login di Access.
-APP_STORE="ron1n · SideStore"
+# SETUP-011: source e IPA per gli store del telefono, che non sanno fare il
+# login di Access.
+APP_STORE="ron1n · Store"
 POLICY_PUBBLICA="ron1n · pubblico"
 # DL-013: i link di download firmati di ron1nOS si aprono senza login.
 APP_LINK="ron1n · Link download"
@@ -198,10 +199,10 @@ fi
 # Un'applicazione con un percorso preciso vale prima di quella su
 # *.DOMINIO: qui Access lascia passare tutti, solo per questa cartella e
 # quello che contiene.
-step "Access: eccezione per SideStore su ios.$DOMINIO/sidestore/"
+step "Access: eccezione per la source delle app su ios.$DOMINIO/store/"
 p_pubblica=$(policy "$POLICY_PUBBLICA" "$(jq -nc --arg n "$POLICY_PUBBLICA" \
   '{name: $n, decision: "bypass", include: [{everyone: {}}]}')")
-corpo=$(jq -nc --arg n "$APP_STORE" --arg d "ios.$DOMINIO/sidestore" --arg p "$p_pubblica" \
+corpo=$(jq -nc --arg n "$APP_STORE" --arg d "ios.$DOMINIO/store" --arg p "$p_pubblica" \
   '{type: "self_hosted", name: $n, domain: $d, app_launcher_visible: false,
     policies: [{id: $p, precedence: 1}]}')
 store_id=$(api GET "$ACC/access/apps" | id_per_nome "$APP_STORE")
