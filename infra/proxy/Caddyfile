@@ -35,6 +35,12 @@ http://*.{$DOMINIO} {
 		reverse_proxy host.docker.internal:61208
 	}
 
+	# Container del server, da accendere e spegnere (stack containers).
+	@containers host containers.{$DOMINIO}
+	handle @containers {
+		reverse_proxy containers:8080
+	}
+
 	# IPA delle app iOS compilate sul server (stack ios), da aprire con
 	# SideStore. Spec IOSB-002.
 	@ios host ios.{$DOMINIO}

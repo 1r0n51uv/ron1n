@@ -1,0 +1,36 @@
+# Containers: una pagina con i container del server, per accenderli,
+# spegnerli e riavviarli (INFRA-009). Un solo script Python, senza
+# dipendenze. Non ha login: sta dietro Cloudflare Access, come Glances.
+name: containers
+
+services:
+  containers:
+    image: python:3.14-alpine
+    restart: unless-stopped
+    # Python come PID 1 ignorerebbe lo spegnimento per 10 secondi.
+    init: true
+    command: ["python", "-u", "/app/server.py"]
+    environment:
+      TZ: Europe/Rome
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./app:/app:ro
+      # Il socket dà pieno controllo di Docker: vedi README, "Sicurezza".
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - proxy
+    # Root senza capability: basta per aprire il socket, che è di root.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 96m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/salute"]
+      interval: 60s
+      timeout: 5s
+      start_period: 5s
+
+networks:
+  proxy:
+    external: true

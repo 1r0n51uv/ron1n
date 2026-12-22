@@ -146,6 +146,23 @@ Accettazione:
 - [ ] Un valore nuovo entra nel vault con `--metti`, mai dalla riga di comando.
 - [ ] Le voci hanno nomi `Dove · Cosa` e una categoria.
 
+### INFRA-009 · Pagina dei container
+
+Stato: in corso · Richiesta del proprietario il 2026-12-22
+
+Una pagina semplice e leggera su `containers.ron1n.space` per vedere quali
+container sono accesi, e accenderli, spegnerli e riavviarli.
+
+Accettazione:
+
+- [ ] Elenca tutti i container, anche quelli fuori da `infra/`, con lo stato
+      e da quanto tempo; quelli spenti stanno in cima.
+- [ ] Accende, spegne e riavvia. Prima di spegnere chiede conferma.
+- [ ] Caddy, il tunnel e la pagina stessa si possono solo riavviare.
+- [ ] Non offre altro: niente rimozioni, creazioni, log o console.
+- [ ] Un errore di Docker si legge nella pagina.
+- [ ] Si raggiunge solo dietro Cloudflare Access.
+
 ## Note
 
 - Niente backup, per scelta del 2026-10-22: lo spegnimento non salva nulla. Fa

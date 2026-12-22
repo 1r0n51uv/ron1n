@@ -11,6 +11,7 @@ Uno stack Docker Compose per cartella. Sul server il repo è clonato in
 | `updates`    | Watchtower, aggiorna solo i container con l'etichetta di opt-in                                          |
 | `torrent`    | qBittorrent, client torrent usato dal modulo Download di ron1nOS ([README](torrent/README.md))           |
 | `glances`    | Glances, risorse del server per il modulo Server di ron1nOS ([README](glances/README.md))                |
+| `containers` | Pagina per accendere, spegnere e riavviare i container ([README](containers/README.md))                  |
 | `postgres`   | Postgres condiviso dalle app ([README](postgres/README.md))                                              |
 | `ron1nos`    | Dashboard ron1nOS su `home.ron1n.space` ([README](ron1nos/README.md))                                    |
 | `ios`        | Build delle app iOS con xtool e pagina `ios.ron1n.space` ([README](ios/README.md))                       |
