@@ -1,0 +1,43 @@
+# Vaultwarden: il vault delle password, compatibile con le app Bitwarden
+# (INFRA-006). Ascolta solo su 127.0.0.1; ai tuoi dispositivi lo porta
+# `tailscale serve` in HTTPS. Non sta sulla rete proxy: da Internet e dagli
+# altri container non si raggiunge.
+name: vault
+
+services:
+  vaultwarden:
+    image: vaultwarden/server:1.38.0
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Rome
+      DOMAIN: ${VAULT_DOMAIN:?manca VAULT_DOMAIN in infra/vault/.env}
+      # Si accende solo per creare il tuo account, poi torna false.
+      SIGNUPS_ALLOWED: ${VAULT_ISCRIZIONI:-false}
+      SHOW_PASSWORD_HINT: "false"
+      # Senza ADMIN_TOKEN il pannello /admin resta spento.
+    ports:
+      - "127.0.0.1:8222:80"
+    volumes:
+      - data:/data
+    mem_limit: 256m
+    security_opt:
+      - no-new-privileges:true
+
+  # Letto da scripts/vault-sync.py: non parte con ./infra.sh up.
+  cli:
+    image: node:22-alpine
+    profiles: ["cli"]
+    entrypoint: ["node", "/cli/vault.mjs"]
+    environment:
+      VAULT_URL: http://vaultwarden
+      VAULT_EMAIL: ${VAULT_SERVER_EMAIL:-server@vault.local}
+      VAULT_PASSWORD: ${VAULT_SERVER_PASSWORD:-}
+    volumes:
+      - ./cli:/cli:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  data:

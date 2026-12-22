@@ -6,6 +6,7 @@ giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
 ## 2026-12-22
 
+- Nuovo stack `vault`: Vaultwarden, raggiungibile solo da Tailscale, e `scripts/vault-sync.py`, che porta le credenziali dal vault ai `.env` e riavvia i servizi interessati (INFRA-006, INFRA-007)
 - `infra.sh up` e `down` si fermano se uno stack gira da un'altra copia del repo, e dicono quale; `INFRA_FORZA=1` lo sposta (INFRA-005)
 - Il builder iOS compila un'app che sta in una sottocartella del repo (`IOS_SOTTOCARTELLA`) e la ricompila solo quando cambia quella: l'app di ron1nOS passa da `ron1nos-ios` a `ron1nOS/ios` (IOSB-007)
 

@@ -100,9 +100,41 @@ Accettazione:
 - [ ] `INFRA_FORZA=1` li sposta nella copia da cui si lancia.
 - [ ] `status` funziona da qualunque copia.
 
+### INFRA-006 · Vault delle password
+
+Stato: in corso · Richiesta del proprietario il 2026-12-22
+
+Vaultwarden tiene le credenziali del server e le password personali.
+
+Accettazione:
+
+- [ ] Si apre solo dai dispositivi su Tailscale, in HTTPS; ascolta su
+      `127.0.0.1` e non sta sulla rete `proxy`.
+- [ ] Le iscrizioni sono chiuse e il pannello di amministrazione è spento.
+- [ ] Il server usa un account suo, che vede solo l'organizzazione `ron1n`.
+- [ ] Ogni notte una copia in `~/vault-backup`, con permessi 600.
+
+### INFRA-007 · I servizi attingono dal vault
+
+Stato: in corso · Richiesta del proprietario il 2026-12-22
+
+`scripts/vault-sync.py` porta i valori dal vault ai `.env`.
+
+Accettazione:
+
+- [ ] Un valore cambiato nel vault arriva entro 5 minuti in tutti i `.env` che
+      lo usano, e ripartono solo quei servizi.
+- [ ] Una voce mancante, vuota o che romperebbe il file ferma tutto, senza
+      toccare niente.
+- [ ] La raccolta Consultazione non si applica mai.
+- [ ] Un riavvio non riuscito si riprova al giro dopo.
+- [ ] Con il vault spento i servizi partono con l'ultimo valore.
+- [ ] Nessun valore finisce nei log.
+
 ## Note
 
-- Niente backup, per scelta del 2026-10-22: lo spegnimento non salva nulla.
+- Niente backup, per scelta del 2026-10-22: lo spegnimento non salva nulla. Fa
+  eccezione il vault (INFRA-006).
 - Lo script di primo setup del server (`scripts/bootstrap.sh`, in prova)
   potrà chiamare `infra.sh up` invece di avviare gli stack da sé.
 - Watchtower 1.7.1 parla con l'API Docker 1.25, che Docker 29 rifiuta:
