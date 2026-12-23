@@ -94,6 +94,58 @@ expect_dip "stack senza docker" "$nodocker" "stack" "errore"
 expect_dip "stack con la voce docker" "$nodocker" "docker stack" "docker stack"
 expect_dip "nessuna voce" "$withdocker" "" "errore"
 
+# INFRA-010: le regole di Home Assistant, con ip e ufw finti. L'elenco delle
+# regole sta in un file, così si vede cosa resta dopo un cambio di indirizzo.
+regole=$tmp/regole
+finti=$tmp/finti
+mkdir -p "$finti" "$tmp/casa/infra/homeassistant"
+printf '#!/bin/sh\necho "192.0.2.0/24 src 192.0.2.10"\n' >"$finti/ip"
+cat >"$finti/ufw" <<'FAKE'
+#!/bin/sh
+case $1 in
+  allow)
+    regola=$*
+    printf '%s # %s\n' "${regola% comment *}" "${regola##* comment }" >>"$REGOLE"
+    ;;
+  status) awk '{ printf "[%2d] %s\n", NR, $0 }' "$REGOLE" ;;
+  --force) sed -i "$3d" "$REGOLE" ;;
+esac
+FAKE
+chmod +x "$finti/ip" "$finti/ufw"
+
+firewall_casa() {
+  echo "TABLET_IP=$1" >"$tmp/casa/infra/homeassistant/.env"
+  # shellcheck disable=SC2016 # gira nella shell figlia
+  env -i REGOLE="$regole" FINTI="$finti" RON1N_BOOTSTRAP_LIB=1 RON1N_DIR="$tmp/casa" PATH="$PATH" sh -c '
+    . "$0"
+    PATH=$FINTI:$PATH
+    ext_if=eth0
+    firewall_casa >/dev/null
+  ' "$ROOT/scripts/bootstrap.sh"
+}
+# Gli indirizzi a cui la porta 8123 è aperta sulla rete di casa.
+aperta_a() { sed -n 's/^allow in on eth0 proto tcp from \([^ ]*\) to any port 8123 .*/\1/p' "$regole" | tr '\n' ' '; }
+
+expect_casa() {
+  got=$(aperta_a)
+  if [ "$got" = "$2" ]; then ok "$1"; else ko "$1: atteso '$2', avuto '$got'"; fi
+}
+
+: >"$regole"
+firewall_casa ""
+expect_casa "Home Assistant: senza TABLET_IP chiuso in casa" ""
+firewall_casa 192.0.2.20
+expect_casa "Home Assistant: aperto solo al tablet" "192.0.2.20 "
+firewall_casa 192.0.2.30
+expect_casa "Home Assistant: indirizzo cambiato, il vecchio si chiude" "192.0.2.30 "
+firewall_casa ""
+expect_casa "Home Assistant: TABLET_IP tolto, si richiude" ""
+if grep -q 'from 192.0.2.0/24 to any port 4002,6666,6667,7000,58866 # dispositivi' "$regole"; then
+  ok "Home Assistant: porte dei dispositivi solo dalla rete di casa"
+else
+  ko "Home Assistant: porte dei dispositivi solo dalla rete di casa"
+fi
+
 if [ "$fails" -gt 0 ]; then
   echo "$fails test falliti"
   exit 1

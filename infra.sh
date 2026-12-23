@@ -183,6 +183,7 @@ make_envs() {
 
   env_create "$INFRA/proxy"
   env_create "$INFRA/tunnel"
+  env_create "$INFRA/homeassistant"
 
   if [ -f "$INFRA/ron1nos/compose.yaml" ] && [ ! -f "$INFRA/ron1nos/.env" ]; then
     if [ ! -f "$INFRA/postgres/.env" ] || [ ! -f "$INFRA/torrent/.env" ]; then

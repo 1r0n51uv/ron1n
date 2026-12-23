@@ -163,6 +163,24 @@ Accettazione:
 - [ ] Un errore di Docker si legge nella pagina.
 - [ ] Si raggiunge solo dietro Cloudflare Access.
 
+### INFRA-010 · Home Assistant
+
+Stato: in corso · Richiesta del proprietario il 2026-12-23
+
+Home Assistant comanda i dispositivi di casa, per il pannello sul tablet
+all'ingresso (repo `ron1n-home`).
+
+Accettazione:
+
+- [ ] Si configura da `casa.ron1n.space`, dietro Cloudflare Access.
+- [ ] Sulla rete di casa la porta 8123 è aperta solo a `TABLET_IP`; senza, a
+      nessuno. Un indirizzo cambiato non lascia aperto quello di prima.
+- [ ] Dalla rete di casa entrano solo le porte con cui i dispositivi Govee,
+      Tuya e Roborock rispondono e si annunciano.
+- [ ] Il tablet lo raggiunge anche con internet spento.
+- [ ] Versione fissa; i dati stanno in un volume e restano dopo `down`.
+- [ ] Nessuna password dei dispositivi nel repo o nei `.env`.
+
 ## Note
 
 - Niente backup, per scelta del 2026-10-22: lo spegnimento non salva nulla. Fa
