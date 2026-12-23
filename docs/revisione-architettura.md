@@ -30,13 +30,13 @@ Il filesystem non ha seam: i percorsi sono assoluti (`/etc/...`) e `/dev/tty` co
 
 **Dipendenze:** in-process (la tabella delle derivazioni) + local-substitutable (cartella temporanea).
 
-**File**
+### File
 
 - `infra.sh` (335): `env_create` L141-163, `make_envs` L168-194, `env_get` L112, `rand` L117
 - `scripts/bootstrap.sh` (762): `env_get` L42, `rand` L47, `env_quote`/`env_set` L523-532, `ask_ron1nos` L564-586, `ask_stack_env` L591-648, `ask_envs` L653-684
 - `scripts/cloudflare.sh` L66-73, `scripts/cleanup.sh` L71-80, `scripts/validate-infra.sh` L31: ognuno legge DOMINIO a modo suo
 
-**Prima → Dopo**
+### Prima → Dopo
 
 ```mermaid
 flowchart LR
@@ -63,7 +63,7 @@ flowchart LR
 
 **Divergenza reale (verificata).** `IOS_URL` derivato da DOMINIO esiste solo in `bootstrap.sh:619`. Nel percorso senza terminale (`make_envs`) resta il default `ios.ron1n.space` anche se DOMINIO è diverso.
 
-**Altre fragilità**
+### Altre fragilità
 
 - `env_create` usa `sed "s|…|$val|"` senza quoting e si rompe con `|` o `&`. `env_set` invece gestisce gli apici.
 - `cloudflare.sh:70` legge DOMINIO senza togliere gli apici.
@@ -77,7 +77,7 @@ La sorgente è un adapter: `casuale` per `infra.sh`, `terminale` per bootstrap.
 
 **Vincolo.** Bootstrap gira con `curl | sh` prima che il repo esista. Le voci `env` e `stack` però girano dopo `clone_repo`, quindi da lì in poi possono caricare la libreria.
 
-**Benefici**
+### Benefici
 
 - Locality: una derivazione si scrive una volta.
 - Un test della tabella con una sorgente "risposte da file". Oggi `ask_*` non ha nessun test.
@@ -89,12 +89,12 @@ La sorgente è un adapter: `casuale` per `infra.sh`, `terminale` per bootstrap.
 
 **Dipendenze:** local-substitutable (rootfs temporaneo) + stub su PATH (`apt-get`, `systemctl`, `ufw`, `sshd`, `tailscale`).
 
-**File**
+### File
 
 - `scripts/bootstrap.sh`: `VOCI` L53, `setup_updates` L269, `install_docker` L283-337, `install_tailscale` L347, `setup_ssh` L371, `setup_firewall` L394
 - `scripts/cleanup.sh` (340): `ITEMS` L35, `remove_firewall` L253, `remove_ssh` L265, `remove_tailscale` L288, `clean_*` L214-240
 
-**Prima → Dopo**
+### Prima → Dopo
 
 | Prima                                                                                                     | Dopo                                                                                        |
 | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -109,12 +109,12 @@ La sorgente è un adapter: `casuale` per `infra.sh`, `terminale` per bootstrap.
 - `clean_cert` toglie i file di SETUP-006, che è superato;
 - `cleanup.sh` carica `infra.sh` e poi deve ricalcolare `ROOT`/`INFRA` (L59-67), quindi il seam lascia passare dettagli.
 
-**Soluzione**
+### Soluzione
 
 - Un file per voce, con `applica` e `rimuovi`.
 - Un prefisso `RON1N_ROOTFS` per i percorsi `/etc`, così i test possono puntarli in una cartella temporanea.
 
-**Benefici**
+### Benefici
 
 - Locality: un percorso o un marcatore in un posto solo.
 - "Applica poi rimuovi lascia il rootfs com'era" diventa un test.
@@ -140,25 +140,25 @@ sequenceDiagram
   Note over S: .commit invariato, .fallito non scritto<br/>→ ricompila lo stesso sha a ogni giro
 ```
 
-**Bug (verificato)**
+### Bug (verificato)
 
 - `cmd_segui` confronta lo sha remoto con `$STORE/.commit`.
 - Lo scrive solo `pubblica`, che però gira solo se `VERSIONE` e `bundle` non sono vuoti.
 - Se manca `Info.plist` o il `bundleID`, la build riesce, `.fallito` non viene scritto e lo stesso commit si ricompila a ogni `IOS_INTERVALLO`, per sempre.
 
-**Shallow**
+### Shallow
 
 - `pubblica` prende 7 argomenti posizionali: un'interfaccia complessa quasi quanto il suo corpo.
 - `cmd_build` mescola lock, clone, versione, build, prune e pubblicazione, e non ha test.
 
-**Soluzione**
+### Soluzione
 
 - Un file di stato `.ultimo` (l'ultimo sha compilato), indipendente dalla source.
 - `pubblica` riceve un descrittore `APP_*` invece degli argomenti posizionali.
 - `xtool` diventa una porta, con uno stub che crea `App.ipa`.
 - `segui` accetta un'opzione "un giro solo" per i test.
 
-**Benefici**
+### Benefici
 
 - Il ciclo di ricompilazione infinito sparisce.
 - `cmd_build` si testa da un capo all'altro con un repo locale.
@@ -170,7 +170,7 @@ sequenceDiagram
 
 **Dipendenze:** in-process.
 
-**File**
+### File
 
 - `infra/proxy/Caddyfile` (56)
 - `bootstrap.sh` `summary_stack` L701-706: legge gli host dal Caddyfile con una regex
@@ -180,14 +180,14 @@ sequenceDiagram
 
 **Cosa non è un problema.** La lista dei siti non è duplicata fra Caddyfile e Cloudflare: il tunnel usa il wildcard `*.DOMINIO`.
 
-**Le perdite vere**
+### Le perdite vere
 
 - `ios.` è scritto a mano in 5 posti.
 - `/sidestore` è condiviso fra `ios-build.sh` e `cloudflare.sh` senza un posto unico.
 - `hermes` punta a `dojo-dashboard:9119`, che appartiene a un altro repo: una dipendenza esterna non dichiarata.
 - Aggiungere un'app richiede di toccare compose, Caddyfile e a volte `ORDER` e `make_envs`.
 
-**Soluzione**
+### Soluzione
 
 - Minima: `infra.sh siti` stampa gli host, così il parser è uno solo.
 - Più ambiziosa: ogni stack ha un frammento `infra/<stack>/Caddyfile` incluso con `import`.
