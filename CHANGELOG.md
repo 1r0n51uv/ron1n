@@ -6,6 +6,7 @@ giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
 ## 2026-12-23
 
+- Il token Cloudflare di Image Chef arriva anche a Chopper, per le foto dei piatti (INFRA-007)
 - Il vault porta al dojo anche il token del bot Telegram di Concierge (INFRA-007)
 
 ## 2026-12-22

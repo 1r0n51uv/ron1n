@@ -95,7 +95,7 @@
   {
     "id": "cloudflare-image-chef",
     "categoria": "Dojo",
-    "nome": "Dojo · Token Cloudflare di Image Chef",
+    "nome": "Dojo · Token Cloudflare di Image Chef e Chopper",
     "applica": true,
     "note": "dash.cloudflare.com > My Profile > API Tokens, solo permesso Workers AI. Nel campo utente c'è l'Account ID.",
     "destinazioni": [
@@ -106,6 +106,15 @@
       {
         "file": "dojo:dojo.env",
         "chiave": "IMAGE_CHEF_CLOUDFLARE_ACCOUNT_ID",
+        "campo": "utente"
+      },
+      {
+        "file": "dojo:dojo.env",
+        "chiave": "CHOPPER_CLOUDFLARE_API_TOKEN"
+      },
+      {
+        "file": "dojo:dojo.env",
+        "chiave": "CHOPPER_CLOUDFLARE_ACCOUNT_ID",
         "campo": "utente"
       }
     ]
