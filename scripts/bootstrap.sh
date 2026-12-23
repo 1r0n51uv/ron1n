@@ -391,6 +391,34 @@ setup_ssh() {
   fi
 }
 
+# Regole per Home Assistant (INFRA-010), che sta sulla rete dell'host: la sua
+# porta si apre ai container e al tablet, quelle con cui i dispositivi
+# rispondono e si annunciano a tutta la rete di casa.
+firewall_casa() {
+  ufw allow proto tcp from 172.16.0.0/12 to 172.17.0.1 port 8123 comment homeassistant >/dev/null
+  lan=$(ip -4 route show dev "$ext_if" proto kernel scope link | awk '{ print $1; exit }')
+  if [ -n "$lan" ]; then
+    # Govee, Tuya, Roborock.
+    ufw allow in on "$ext_if" proto udp from "$lan" to any port 4002,6666,6667,7000,58866 \
+      comment "dispositivi di casa" >/dev/null
+  fi
+
+  # Un indirizzo cambiato non deve lasciare aperto quello di prima.
+  while n=$(ufw status numbered | sed -n 's/^\[ *\([0-9]*\)\].*# tablet$/\1/p' | head -n 1) && [ -n "$n" ]; do
+    ufw --force delete "$n" >/dev/null
+  done
+  tablet=
+  if [ -f "$RON1N_DIR/infra/homeassistant/.env" ]; then
+    tablet=$(env_get "$RON1N_DIR/infra/homeassistant/.env" TABLET_IP)
+  fi
+  if [ -n "$tablet" ]; then
+    ufw allow in on "$ext_if" proto tcp from "$tablet" to any port 8123 comment tablet >/dev/null
+    info "Home Assistant aperto al tablet $tablet"
+  else
+    info "Home Assistant chiuso sulla rete di casa: manca TABLET_IP in infra/homeassistant/.env"
+  fi
+}
+
 setup_firewall() {
   step "Firewall"
   command -v ufw >/dev/null || apt_install ufw
@@ -426,6 +454,7 @@ EOF
   # Glances ascolta sull'IP di docker0: lo chiamano Caddy e ron1nOS.
   ufw allow proto tcp from 172.16.0.0/12 to 172.17.0.1 port 61208 comment glances >/dev/null
   ufw --force enable >/dev/null
+  firewall_casa
   ufw reload >/dev/null
   info "aperti: ssh, tailnet, BitTorrent $torrent_port; porte dei container solo dalla tailnet ($ext_if filtrata)"
 }

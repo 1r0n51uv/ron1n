@@ -6,6 +6,7 @@ giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
 ## 2026-12-23
 
+- Nuovo stack `homeassistant`: Home Assistant su `casa.ron1n.space`, e sulla rete di casa solo per il tablet all'ingresso (INFRA-010) (PRLINK)
 - Caddy pubblica Voicebox su `voicebox.ron1n.space`, dietro Cloudflare Access
 - Revisione dell'architettura del 10 novembre in `docs/revisione-architettura.md`
 - Il token Cloudflare di Image Chef arriva anche a Chopper, per le foto dei piatti (INFRA-007)

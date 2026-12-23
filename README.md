@@ -53,6 +53,8 @@ flowchart LR
   caddy --> dojo[dojo]
   caddy --> ios[app iOS]
   caddy --> cont[containers]
+  caddy --> ha[Home Assistant]
+  tablet([Tablet]) -- rete di casa --> ha
   os --> pg[(Postgres)]
   os --> qbt[qBittorrent]
   os --> glances[Glances]

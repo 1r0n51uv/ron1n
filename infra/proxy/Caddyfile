@@ -35,6 +35,15 @@ http://*.{$DOMINIO} {
 		reverse_proxy host.docker.internal:61208
 	}
 
+	# Home Assistant (stack homeassistant, rete dell'host). Rifiuta le
+	# richieste con X-Forwarded-For se non lo si configura a mano.
+	@casa host casa.{$DOMINIO}
+	handle @casa {
+		reverse_proxy host.docker.internal:8123 {
+			header_up -X-Forwarded-*
+		}
+	}
+
 	# Container del server, da accendere e spegnere (stack containers).
 	@containers host containers.{$DOMINIO}
 	handle @containers {
