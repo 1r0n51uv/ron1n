@@ -178,6 +178,8 @@ Accettazione:
 - [ ] Dalla rete di casa entrano solo le porte con cui i dispositivi Govee,
       Tuya e Roborock rispondono e si annunciano.
 - [ ] Il tablet lo raggiunge anche con internet spento.
+- [ ] I dispositivi Matter si comandano dalla rete di casa; il server Matter
+      risponde solo a Home Assistant.
 - [ ] Versione fissa; i dati stanno in un volume e restano dopo `down`.
 - [ ] Nessuna password dei dispositivi nel repo o nei `.env`.
 
