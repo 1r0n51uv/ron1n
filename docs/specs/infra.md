@@ -183,6 +183,19 @@ Accettazione:
 - [ ] Versione fissa; i dati stanno in un volume e restano dopo `down`.
 - [ ] Nessuna password dei dispositivi nel repo o nei `.env`.
 
+### INFRA-011 · Dati di ron1nOS per il pannello
+
+Stato: in corso · Richiesta del proprietario il 2026-12-23
+
+Il pannello all'ingresso mostra calorie del giorno, download e stato del server.
+
+Accettazione:
+
+- [ ] Il tablet riceve i dati da Home Assistant e non ha un token di ron1nOS.
+- [ ] L'API di ron1nOS è aperta in più solo sul server stesso (`127.0.0.1`).
+- [ ] Senza token Home Assistant funziona e quei dati non compaiono.
+- [ ] Documenti e file non passano da qui.
+
 ## Note
 
 - Niente backup, per scelta del 2026-10-22: lo spegnimento non salva nulla. Fa

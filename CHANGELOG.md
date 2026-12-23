@@ -6,6 +6,7 @@ giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
 ## 2026-12-23
 
+- Home Assistant legge da ron1nOS calorie, download e stato del server, per il pannello all'ingresso (INFRA-011) ([#92](https://github.com/1r0n51uv/ron1n/pull/92))
 - Server Matter accanto a Home Assistant, per le luci che non hanno un controllo locale proprio (INFRA-010) ([#91](https://github.com/1r0n51uv/ron1n/pull/91))
 - Nuovo stack `homeassistant`: Home Assistant su `casa.ron1n.space`, e sulla rete di casa solo per il tablet all'ingresso (INFRA-010) ([#90](https://github.com/1r0n51uv/ron1n/pull/90))
 - Caddy pubblica Voicebox su `voicebox.ron1n.space`, dietro Cloudflare Access

@@ -1,0 +1,55 @@
+# I dati di ron1nOS per il pannello all'ingresso (INFRA-011): Home Assistant li
+# legge dall'API e il tablet li riceve da lui, senza avere un token di ron1nOS.
+# L'app li riconosce dal nome: se cambi `name`, aggiorna anche ron1n-home.
+rest:
+  - resource: http://127.0.0.1:8081/api/v1/nutrition/day
+    headers:
+      Authorization: !env_var RON1NOS_AUTH
+    scan_interval: 60
+    sensor:
+      - name: ron1nOS calorie
+        unique_id: ron1nos_calorie
+        unit_of_measurement: kcal
+        availability: "{{ value_json.totals is defined }}"
+        value_template: "{{ value_json.totals.kcal | round }}"
+      - name: ron1nOS calorie obiettivo
+        unique_id: ron1nos_calorie_obiettivo
+        unit_of_measurement: kcal
+        availability: "{{ value_json.quota is defined and value_json.quota is not none }}"
+        value_template: "{{ value_json.quota.kcal | round }}"
+
+  - resource: http://127.0.0.1:8081/api/v1/downloads
+    headers:
+      Authorization: !env_var RON1NOS_AUTH
+    scan_interval: 30
+    sensor:
+      - name: ron1nOS download attivi
+        unique_id: ron1nos_download_attivi
+        availability: "{{ value_json.torrents is defined }}"
+        value_template: "{{ value_json.torrents | selectattr('state', 'eq', 'downloading') | list | count }}"
+      - name: ron1nOS download velocita
+        unique_id: ron1nos_download_velocita
+        unit_of_measurement: B/s
+        availability: "{{ value_json.downloadSpeed is defined }}"
+        value_template: "{{ value_json.downloadSpeed | round }}"
+
+  - resource: http://127.0.0.1:8081/api/v1/server/stats
+    headers:
+      Authorization: !env_var RON1NOS_AUTH
+    scan_interval: 60
+    sensor:
+      - name: ron1nOS server cpu
+        unique_id: ron1nos_server_cpu
+        unit_of_measurement: "%"
+        availability: "{{ value_json.cpu is defined }}"
+        value_template: "{{ value_json.cpu | round }}"
+      - name: ron1nOS server ram
+        unique_id: ron1nos_server_ram
+        unit_of_measurement: "%"
+        availability: "{{ value_json.ram is defined }}"
+        value_template: "{{ value_json.ram | round }}"
+      - name: ron1nOS server disco
+        unique_id: ron1nos_server_disco
+        unit_of_measurement: "%"
+        availability: "{{ value_json.disk is defined }}"
+        value_template: "{{ value_json.disk | round }}"

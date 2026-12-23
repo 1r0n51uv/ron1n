@@ -29,6 +29,10 @@ services:
       # cartella `foto-ricette` della cartella di lavoro del dojo, in sola
       # lettura. Senza DOJO_FOTO_DIR è una cartella vuota qui accanto.
       - ${DOJO_FOTO_DIR:-./foto-ricette}:/data/foto-ricette:ro
+    # Solo per Home Assistant, che sta sulla rete dell'host (INFRA-011): dalla
+    # rete di casa non si raggiunge, e l'API chiede comunque un token.
+    ports:
+      - "127.0.0.1:8081:8080"
     networks:
       - proxy
       - db

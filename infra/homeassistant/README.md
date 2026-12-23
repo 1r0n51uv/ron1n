@@ -26,6 +26,23 @@ Un dispositivo va prima collegato al Wi-Fi con la sua app, che poi dà un codice
 Matter per condividerlo. Fuori da Home Assistant OS questo server
 [non ha supporto ufficiale](https://github.com/matter-js/matterjs-server/blob/main/docs/docker.md).
 
+## Dati di ron1nOS
+
+`ron1nos.yaml` legge calorie, download e stato del server dall'API di ron1nOS e
+ne fa dei sensori, che il pannello mostra (INFRA-011). Il token resta sul
+server: il tablet non lo vede.
+
+1. In ron1nOS, Impostazioni › Token, creane uno di nome `casa` e scrivilo in
+   `RON1NOS_TOKEN` del `.env`.
+2. Una volta sola, in `/config/configuration.yaml` nel container:
+
+   ```yaml
+   homeassistant:
+     packages: !include_dir_named packages
+   ```
+
+3. `./infra.sh up ron1nos homeassistant`.
+
 ## Rete
 
 - **Dal browser** si passa da Cloudflare Access e da Caddy, come gli altri siti.
