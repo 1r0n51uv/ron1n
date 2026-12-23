@@ -15,8 +15,11 @@ services:
     network_mode: host
     environment:
       TZ: Europe/Rome
+      # Letto da ron1nos.yaml. Senza token i suoi sensori restano non disponibili.
+      RON1NOS_AUTH: Bearer ${RON1NOS_TOKEN:-assente}
     volumes:
       - config:/config
+      - ./ron1nos.yaml:/config/packages/ron1nos.yaml:ro
     healthcheck:
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8123/manifest.json"]
       interval: 60s
