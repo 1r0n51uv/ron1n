@@ -61,6 +61,13 @@ http://*.{$DOMINIO} {
 		reverse_proxy dojo-webui:8787
 	}
 
+	# Voicebox, le voci dei bot del dojo. Non ha login: lo protegge solo
+	# Cloudflare Access.
+	@voicebox host voicebox.{$DOMINIO}
+	handle @voicebox {
+		reverse_proxy dojo-voicebox:17493
+	}
+
 	# Il vault non passa da qui: si va al suo indirizzo su Tailscale, che si
 	# apre solo dai tuoi dispositivi.
 	@vault host vault.{$DOMINIO}
