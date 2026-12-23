@@ -46,6 +46,19 @@
     ]
   },
   {
+    "id": "telegram-concierge",
+    "categoria": "Dojo",
+    "nome": "Dojo · Bot Telegram di Concierge",
+    "applica": true,
+    "note": "Si rigenera su @BotFather con /revoke. Poi incolla qui il nuovo.",
+    "destinazioni": [
+      {
+        "file": "dojo:dojo.env",
+        "chiave": "CONCIERGE_TELEGRAM_BOT_TOKEN"
+      }
+    ]
+  },
+  {
     "id": "hermes-api",
     "categoria": "Dojo",
     "nome": "Dojo · Chiave API di Hermes",
