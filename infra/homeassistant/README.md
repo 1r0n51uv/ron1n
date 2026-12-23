@@ -16,6 +16,16 @@ INFRA-010 in [`docs/specs/infra.md`](../../docs/specs/infra.md).
 4. Aggiungi i dispositivi in Impostazioni › Dispositivi e servizi. Le password
    dei loro account si scrivono solo lì.
 
+## Matter
+
+Il container `matter` tiene il collegamento con i dispositivi Matter, in casa e
+senza account. In Home Assistant si aggiunge una volta l'integrazione
+**Matter**, con indirizzo `ws://localhost:5580/ws`.
+
+Un dispositivo va prima collegato al Wi-Fi con la sua app, che poi dà un codice
+Matter per condividerlo. Fuori da Home Assistant OS questo server
+[non ha supporto ufficiale](https://github.com/matter-js/matterjs-server/blob/main/docs/docker.md).
+
 ## Rete
 
 - **Dal browser** si passa da Cloudflare Access e da Caddy, come gli altri siti.
@@ -38,6 +48,7 @@ sudo scripts/bootstrap.sh --only firewall
 
 ## Dati e aggiornamenti
 
-Configurazione, utenti e storico stanno nel volume `homeassistant_config`.
+Configurazione, utenti e storico stanno nel volume `homeassistant_config`, le
+chiavi della rete Matter in `homeassistant_matter`.
 Tag fisso, Watchtower non lo tocca: per aggiornare si cambia il tag in
 `compose.yaml` in una PR, dopo aver letto le note di rilascio.

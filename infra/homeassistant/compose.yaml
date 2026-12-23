@@ -3,6 +3,9 @@
 # dispositivi con messaggi broadcast e multicast, che dalla rete proxy non
 # arrivano. La porta 8123 è chiusa dal firewall, tranne che per il tablet e
 # per i container (INFRA-010).
+#
+# Accanto c'è il server Matter, per i dispositivi che parlano solo quello:
+# lo usa Home Assistant, dalla rete di casa non si raggiunge.
 name: homeassistant
 
 services:
@@ -20,5 +23,20 @@ services:
       timeout: 5s
       start_period: 120s
 
+  matter:
+    image: ghcr.io/matter-js/matterjs-server:1.6.2
+    restart: unless-stopped
+    # Matter vive di multicast IPv6: funziona solo sulla rete dell'host.
+    network_mode: host
+    read_only: true
+    environment:
+      TZ: Europe/Rome
+      # Il WebSocket non chiede password: risponde solo al server stesso.
+      LISTEN_ADDRESS: 127.0.0.1
+    volumes:
+      - matter:/data
+
 volumes:
   config:
+  # Le chiavi della rete Matter: senza, i dispositivi vanno associati da capo.
+  matter:
