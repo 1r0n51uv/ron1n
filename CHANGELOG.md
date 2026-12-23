@@ -4,6 +4,10 @@ Cosa cambia nel hub ron1n (documentazione, `infra/`, script del server), il
 giorno più recente in alto. Ogni PR aggiunge la sua riga in cima, sotto il
 giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
+## 2026-12-23
+
+- Il vault porta al dojo anche il token del bot Telegram di Concierge (INFRA-007)
+
 ## 2026-12-22
 
 - README rifatto: badge, tutti i progetti di oggi (via 1r0-pkm), schema del server e screenshot della pagina dei container ([#85](https://github.com/1r0n51uv/ron1n/pull/85))
