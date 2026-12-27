@@ -28,6 +28,11 @@ di un archivio in più parti si estrae la prima, quando ci sono tutte.
 Lo fa [`app/estrai.py`](app/estrai.py) nel container `estrai`, una per volta: è su
 una rete che non esce, raggiungibile solo dalla pagina. Specifica: INFRA-014.
 
+## Eliminare
+
+**Elimina**, su un download finito, chiede se toglierlo solo dall'elenco o anche dal
+server, con la cartella estratta o senza. Dal server non si recupera.
+
 ## Inviare via FTP
 
 **Invia**, accanto a un download finito, o **Invia un file** per tutto quello che

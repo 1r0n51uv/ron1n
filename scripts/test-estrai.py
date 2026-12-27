@@ -144,6 +144,45 @@ class Estrai(unittest.TestCase):
         self.o.avvia()
         self.assertIn("Spazio", self.estrai("a.zip")["errore"])
 
+    def test_elimina(self):
+        (self.d / "a.zip").write_text("bene")
+        (self.d / "a").mkdir()
+        (self.d / "a/x").write_text("x")
+        self.assertEqual(self.o.elimina("a.zip", False), (200, None))
+        self.assertTrue((self.d / "a/x").exists())
+        (self.d / "a.zip").write_text("bene")
+        self.assertEqual(self.o.elimina("a.zip", True), (200, None))
+        self.assertEqual(list(self.d.iterdir()), [])
+        self.assertEqual(self.o.elimina("a.zip", True)[0], 404)
+
+    def test_elimina_tutte_le_parti(self):
+        for nome in ("f.part1.rar", "f.part2.rar", "g.7z.001", "g.7z.002", "h.rar", "h.r00", "f.txt", "g.7z"):
+            (self.d / nome).write_text("x")
+        for nome in ("f.part1.rar", "g.7z.001", "h.rar"):
+            self.assertEqual(self.o.elimina(nome, False), (200, None))
+        self.assertEqual({f.name for f in self.d.iterdir()}, {"f.txt", "g.7z"})
+
+    def test_elimina_solo_quello_che_vede(self):
+        fuori = Path(self.tmp.name) / "fuori"
+        fuori.mkdir()
+        (fuori / "x").write_text("x")
+        (self.d / ".a.estrazione").mkdir()
+        for nome in ("", ".", "..", "../fuori", str(fuori), ".a.estrazione", "assente", None, 3):
+            self.assertEqual(self.o.elimina(nome, True)[0], 404, nome)
+        (self.d / "link").symlink_to(fuori)
+        self.assertEqual(self.o.elimina("link", True), (200, None))
+        self.assertTrue((fuori / "x").exists())
+
+    def test_non_elimina_mentre_estrae(self):
+        (self.d / "a.zip").write_text("lento")
+        self.o.avvia()
+        self.o.estrai("a.zip", "")
+        self.aspetta(lambda: self.lavoro("a.zip")["percento"] == 40)
+        self.assertEqual(self.o.elimina("a.zip", False)[0], 409)
+        self.o.annulla("a.zip")
+        self.aspetta(lambda: self.lavoro("a.zip") is None)
+        self.assertEqual(self.o.elimina("a.zip", False), (200, None))
+
     def test_solo_archivi_della_cartella(self):
         (Path(self.tmp.name) / "fuori.zip").write_text("bene")
         (self.d / "link.zip").symlink_to(Path(self.tmp.name) / "fuori.zip")
