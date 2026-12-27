@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Estrae gli archivi della cartella dei download (INFRA-014).
+"""Estrae gli archivi della cartella dei download, ed elimina (INFRA-014,
+INFRA-016).
 
 Solo libreria standard, più 7z e unrar dell'immagine di pyLoad. Lo chiama
 soltanto server.py, su una rete interna: qui non ci sono login. Accetta solo
-nomi di archivi che vede nella cartella, mai percorsi.
+nomi che vede nella cartella, mai percorsi.
 """
 
 import json
@@ -51,6 +52,19 @@ def cartella_di(nome):
                 return None
             return nome[: m.start()].rstrip(". ") or None
     return None
+
+
+def parti_di(nome):
+    """Le altre parti di un archivio diviso, di cui `nome` è la prima."""
+    if m := re.fullmatch(r"(.+)\.part0*1\.rar", nome, re.IGNORECASE):
+        forma = re.escape(m[1]) + r"\.part\d+\.rar"
+    elif m := re.fullmatch(r"(.+\.(?:7z|zip))\.001", nome, re.IGNORECASE):
+        forma = re.escape(m[1]) + r"\.\d{3}"
+    elif m := re.fullmatch(r"(.+)\.rar", nome, re.IGNORECASE):
+        forma = re.escape(m[1]) + r"\.r\d{2}"
+    else:
+        return []
+    return [f.name for f in DOWNLOAD.iterdir() if f.name != nome and re.fullmatch(forma, f.name, re.IGNORECASE)]
 
 
 def spiega(uscita):
@@ -256,6 +270,34 @@ class Officina:
             self.lucchetto.notify()
         return 200, None
 
+    def elimina(self, nome, cartella):
+        """Toglie dal disco un file o una cartella; di un archivio tutte le
+        parti e, se richiesto, anche la cartella estratta."""
+        if not isinstance(nome, str) or nome not in os.listdir(DOWNLOAD) or nome.startswith("."):
+            return 404, "Il file non c'è già più"
+        estratta = cartella_di(nome)
+        with self.lucchetto:
+            for lavoro in self.lavori.values():
+                if lavoro.stato in ("attesa", "attivo") and nome in (lavoro.nome, cartella_di(lavoro.nome)):
+                    return 409, "Lo sto estraendo: prima interrompi"
+            bersagli = [nome, *parti_di(nome)]
+            if cartella and estratta and (DOWNLOAD / estratta).is_dir():
+                bersagli.append(estratta)
+            try:
+                for b in bersagli:
+                    f = DOWNLOAD / b
+                    # Di un collegamento si toglie il collegamento, mai quello a cui porta.
+                    if f.is_dir() and not f.is_symlink():
+                        shutil.rmtree(f)
+                    else:
+                        f.unlink(missing_ok=True)
+            except OSError as e:
+                print(f"eliminazione: {type(e).__name__}")
+                return 500, "Non riesco a eliminarlo del tutto"
+            self.lavori.pop(nome, None)
+        print("eliminato")
+        return 200, None
+
     def annulla(self, nome):
         with self.lucchetto:
             lavoro = self.lavori.get(nome) if isinstance(nome, str) else None
@@ -303,6 +345,8 @@ class Gestore(BaseHTTPRequestHandler):
             codice, errore = OFFICINA.estrai(nome, password)
         elif self.path == "/annulla":
             codice, errore = OFFICINA.annulla(nome)
+        elif self.path == "/elimina":
+            codice, errore = OFFICINA.elimina(nome, corpo.get("cartella") is True)
         else:
             codice, errore = 404, "Azione sconosciuta"
         self.rispondi(codice, {"errore": errore} if errore else {"ok": True})

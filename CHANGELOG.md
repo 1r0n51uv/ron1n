@@ -4,6 +4,10 @@ Cosa cambia nel hub ron1n (documentazione, `infra/`, script del server), il
 giorno più recente in alto. Ogni PR aggiunge la sua riga in cima, sotto il
 giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
+## 2026-12-28
+
+- La pagina Scarica elimina i file dal server, con conferma (INFRA-016) ([#98](https://github.com/1r0n51uv/ron1n/pull/98))
+
 ## 2026-12-27
 
 - La pagina Scarica manda i file scaricati o estratti a un server FTP, salvato o nuovo, con la percentuale. Tolto `openlist` (INFRA-015) ([#97](https://github.com/1r0n51uv/ron1n/pull/97))

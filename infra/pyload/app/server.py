@@ -316,6 +316,18 @@ def annulla(corpo):
     return codice, risposta.get("errore")
 
 
+def elimina(corpo):
+    """Dal disco e, se viene da pyLoad, anche dal suo elenco."""
+    codice, risposta = interno(
+        ESTRAI, "/elimina", {"nome": corpo.get("nome"), "cartella": corpo.get("cartella") is True}
+    )
+    # Un file già sparito si toglie comunque dall'elenco.
+    if codice in (200, 404) and (id_ := intero(corpo)) is not None:
+        pyload("delete_files", {"file_ids": [id_]})
+        return 200, None
+    return codice, risposta.get("errore")
+
+
 def a_invia(percorso):
     def azione(corpo):
         codice, risposta = interno(INVIA, percorso, corpo)
@@ -333,6 +345,7 @@ AZIONI = {
     "/api/captcha": captcha,
     "/api/estrai": estrai,
     "/api/annulla": annulla,
+    "/api/elimina": elimina,
     "/api/invia": a_invia("/invia"),
     "/api/invii/annulla": a_invia("/annulla"),
     "/api/invii/riprova": a_invia("/riprova"),

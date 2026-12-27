@@ -271,6 +271,14 @@ class Scarica(unittest.TestCase):
         codice, dati = self.fai("/api/estrai", {"nome": "assente.zip"})
         self.assertEqual((codice, dati["errore"]), (404, "L'archivio non c'è più"))
 
+    def test_elimina(self):
+        self.assertEqual(self.fai("/api/elimina", {"id": 4, "nome": "fatto.zip", "cartella": True})[0], 200)
+        self.assertEqual(OfficinaFinta.chiamate, [("/elimina", {"nome": "fatto.zip", "cartella": True})])
+        self.assertEqual(PyloadFinto.chiamate, [("delete_files", {"file_ids": [4]})])
+        # Già sparito dal disco: si toglie dall'elenco. Se non è di pyLoad, lo dice.
+        self.assertEqual(self.fai("/api/elimina", {"id": 4, "nome": "assente.zip"})[0], 200)
+        self.assertEqual(self.fai("/api/elimina", {"id": "archivio:x", "nome": "assente.zip"})[0], 404)
+
     def test_senza_estrazione_i_download_restano(self):
         OfficinaFinta.codice = 500
         codice, s = self.stato()

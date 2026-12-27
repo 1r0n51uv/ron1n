@@ -46,6 +46,7 @@
       details,
       #quale,
       #diquale,
+      #quale-file,
       #erroreinvio,
       .stato,
       #avviso {
@@ -305,6 +306,7 @@
       dialog .azioni {
         margin: 0;
       }
+      .scelte,
       #spedisci,
       #dati {
         display: grid;
@@ -442,6 +444,17 @@
       </div>
     </dialog>
 
+    <dialog id="eliminazione" aria-labelledby="titoloelimina">
+      <h2 id="titoloelimina">Eliminare il file?</h2>
+      <p class="sotto"><span id="quale-file"></span><br />Dal server non si recupera.</p>
+      <div class="scelte">
+        <button type="button" id="via-file" class="pericolo"></button>
+        <button type="button" id="via-tutto" class="pericolo"></button>
+        <button type="button" id="via-elenco">Togli solo dall'elenco</button>
+        <button type="button" id="via-no">Annulla</button>
+      </div>
+    </dialog>
+
     <dialog id="invio" aria-labelledby="titoloinvio">
       <form id="spedisci">
         <h2 id="titoloinvio">Invia via FTP</h2>
@@ -558,6 +571,7 @@
       let disegnato = ''
       let daRimuovere = null
       let daSbloccare = null
+      let daEliminare = null
       let timer = 0
       let spegniAvviso = 0
       let erroreLettura = false
@@ -720,7 +734,8 @@
           bottone('Invia', 'invia', '', () => apriInvio(d.archivio?.estratto ? d.archivio.cartella : d.nome))
         }
         if (d.gruppo === 'attivo') bottone('Interrompi', 'rimuovi', 'pericolo', () => chiedi(d))
-        else if (!occupato && !d.fuori) bottone('Togli', 'rimuovi', '', () => agisci('rimuovi', d))
+        else if (d.gruppo === 'finito' && !occupato) bottone('Elimina', 'elimina', '', () => apriElimina(d))
+        else if (!occupato) bottone('Togli', 'rimuovi', '', () => agisci('rimuovi', d))
         li.append(azioni)
         return li
       }
@@ -826,6 +841,25 @@
         $('conferma').close()
         agisci('rimuovi', daRimuovere)
       }
+
+      function apriElimina(d) {
+        daEliminare = d
+        const cartella = d.archivio?.estratto && d.archivio.cartella
+        $('quale-file').textContent = d.nome
+        $('via-tutto').hidden = !cartella
+        $('via-tutto').textContent = `Elimina anche la cartella estratta`
+        $('via-file').textContent = cartella ? "Elimina solo l'archivio" : 'Elimina dal server'
+        $('via-elenco').hidden = Boolean(d.fuori)
+        $('eliminazione').showModal()
+      }
+      function eliminaFile(azione, altro) {
+        $('eliminazione').close()
+        agisci(azione, daEliminare, altro)
+      }
+      $('via-file').onclick = () => eliminaFile('elimina')
+      $('via-tutto').onclick = () => eliminaFile('elimina', { cartella: true })
+      $('via-elenco').onclick = () => eliminaFile('rimuovi')
+      $('via-no').onclick = () => $('eliminazione').close()
 
       // La finestra di invio. «Modifica» riusa i campi di un server nuovo.
       let modifico = false

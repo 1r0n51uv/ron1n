@@ -278,6 +278,20 @@ Accettazione:
 - [ ] Le password dei server salvati non arrivano al browser.
 - [ ] Chi invia legge i download senza poterli cambiare.
 
+### INFRA-016 · Eliminare i file
+
+Stato: in corso · Richiesta del proprietario il 2026-12-27
+
+Dalla pagina Scarica si elimina dal server un file scaricato.
+
+Accettazione:
+
+- [ ] Chiede conferma, e distingue tra togliere dall'elenco ed eliminare.
+- [ ] Di un archivio diviso si eliminano tutte le parti; la cartella estratta solo
+      se lo si sceglie.
+- [ ] Non si elimina quello che si sta estraendo, né niente fuori dalla cartella dei
+      download.
+
 ## Note
 
 - Niente backup, per scelta del 2026-10-22: lo spegnimento non salva nulla. Fa
