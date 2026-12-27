@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test della pagina Scarica (INFRA-013), con pyLoad ed estrazione finti."""
+"""Test della pagina Scarica (INFRA-013), con il resto dello stack finto."""
 
 import http.client
 import importlib.util
@@ -116,6 +116,26 @@ class OfficinaFinta(BaseHTTPRequestHandler):
             self.invia(200, {"ok": True})
 
 
+class PostaFinta(BaseHTTPRequestHandler):
+    chiamate = []
+    codice = 200
+    invii = []
+    salvati = []
+
+    log_message = PyloadFinto.log_message
+    invia = PyloadFinto.invia
+
+    def do_GET(self):
+        if self.path.startswith("/file"):
+            self.chiamate.append((self.path, None))
+            return self.invia(200, [{"nome": "a.zip", "cartella": False, "dimensione": 3}])
+        self.invia(self.codice, {"invii": self.invii, "server": self.salvati})
+
+    def do_POST(self):
+        self.chiamate.append((self.path, json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+        self.invia(200, {"ok": True})
+
+
 def avvia(gestore):
     s = ThreadingHTTPServer(("127.0.0.1", 0), gestore)
     threading.Thread(target=s.serve_forever, daemon=True).start()
@@ -126,13 +146,14 @@ class Scarica(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.finto, cls.pagina = avvia(PyloadFinto), avvia(srv.Gestore)
-        cls.officina = avvia(OfficinaFinta)
+        cls.officina, cls.posta = avvia(OfficinaFinta), avvia(PostaFinta)
+        srv.INVIA = f"http://127.0.0.1:{cls.posta.server_port}"
         srv.ESTRAI = f"http://127.0.0.1:{cls.officina.server_port}"
         srv.PYLOAD = f"http://127.0.0.1:{cls.finto.server_port}"
 
     @classmethod
     def tearDownClass(cls):
-        for s in (cls.finto, cls.pagina, cls.officina):
+        for s in (cls.finto, cls.pagina, cls.officina, cls.posta):
             s.shutdown()
             s.server_close()
 
@@ -140,7 +161,8 @@ class Scarica(unittest.TestCase):
         os.environ["PYLOAD_PASSWORD"] = "segreta"
         PyloadFinto.chiamate.clear()
         OfficinaFinta.chiamate.clear()
-        OfficinaFinta.codice = 200
+        OfficinaFinta.codice = PostaFinta.codice = 200
+        PostaFinta.chiamate.clear()
         PyloadFinto.captcha, PyloadFinto.codice = None, 200
         srv.STATO = srv.Stato()
 
@@ -253,6 +275,26 @@ class Scarica(unittest.TestCase):
         OfficinaFinta.codice = 500
         codice, s = self.stato()
         self.assertEqual((codice, len(s["download"])), (200, 5))
+
+    def test_invii(self):
+        s = self.stato()[1]
+        self.assertEqual((s["invii"], s["server"]), ([], []))
+        self.assertEqual(self.chiedi("GET", "/api/file?dentro=a%20b")[0], 200)
+        for pagina, dentro in {
+            "/api/invia": "/invia",
+            "/api/invii/annulla": "/annulla",
+            "/api/invii/riprova": "/riprova",
+            "/api/invii/togli": "/togli",
+            "/api/server/salva": "/salva",
+            "/api/server/elimina": "/elimina",
+        }.items():
+            self.assertEqual(self.fai(pagina, {"id": 1})[0], 200)
+            self.assertEqual(PostaFinta.chiamate[-1], (dentro, {"id": 1}))
+        self.assertEqual(PostaFinta.chiamate[0], ("/file?dentro=a%20b", None))
+        PostaFinta.codice = 500
+        srv.STATO = srv.Stato()
+        codice, s = self.stato()
+        self.assertEqual((codice, s["server"]), (200, None))
 
     def test_captcha(self):
         PyloadFinto.captcha = {"tid": 7, "data": {"src": "data:image/png;base64,AA"}, "result_type": "textual"}

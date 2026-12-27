@@ -42,9 +42,11 @@
       }
       /* Nomi e messaggi non hanno spazi dove andare a capo; i pulsanti sì. */
       .nome,
+      .nomefile,
       details,
       #quale,
       #diquale,
+      #erroreinvio,
       .stato,
       #avviso {
         overflow-wrap: anywhere;
@@ -92,6 +94,8 @@
       }
       /* Sotto i 16px iPhone ingrandisce la pagina quando si scrive. */
       textarea,
+      select,
+      input[type='password'],
       input[type='text'] {
         width: 100%;
         padding: 12px 14px;
@@ -108,7 +112,12 @@
         max-height: 40vh;
         resize: none;
       }
+      select {
+        min-height: 48px;
+        text-overflow: ellipsis;
+      }
       textarea:focus,
+      select:focus,
       input:focus {
         border-color: rgb(255 255 255 / 0.4);
         outline: none;
@@ -283,6 +292,10 @@
         background: #1c1c1f;
         color: inherit;
       }
+      dialog {
+        scrollbar-width: thin;
+        scrollbar-color: rgb(255 255 255 / 0.3) transparent;
+      }
       dialog::backdrop {
         background: rgb(0 0 0 / 0.65);
       }
@@ -291,6 +304,44 @@
       }
       dialog .azioni {
         margin: 0;
+      }
+      #spedisci,
+      #dati {
+        display: grid;
+        gap: 12px;
+      }
+      #spedisci label {
+        display: grid;
+        gap: 4px;
+        min-width: 0;
+        color: var(--tenue);
+        font-size: 14px;
+      }
+      #spedisci select,
+      #spedisci input {
+        min-width: 0;
+        color: #f5f5f7;
+      }
+      #spedisci p {
+        margin: 0;
+      }
+      .indirizzo {
+        display: grid;
+        grid-template-columns: 1fr 84px;
+        gap: 10px;
+      }
+      #spedisci .spunta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        color: inherit;
+        font-size: 16px;
+      }
+      .spunta input {
+        width: 24px;
+        height: 24px;
+        accent-color: var(--rosso);
       }
       dialog input + .azioni {
         margin-top: 14px;
@@ -372,6 +423,14 @@
     <ul id="lista" class="scheda" hidden></ul>
     <p id="vuoto" class="scheda sotto" hidden>Nessun download. Incolla un link qui sopra.</p>
 
+    <div class="titolo">
+      <h2>Invii FTP</h2>
+      <div class="azioni">
+        <button type="button" id="nuovoinvio">Invia un file</button>
+      </div>
+    </div>
+    <ul id="invii" class="scheda" hidden></ul>
+
     <footer><a id="pyload" class="bottone" target="_blank" rel="noopener">Account e impostazioni</a></footer>
 
     <dialog id="conferma" aria-labelledby="domanda">
@@ -381,6 +440,90 @@
         <button type="button" id="no">Continua</button>
         <button type="button" id="si" class="pericolo">Interrompi</button>
       </div>
+    </dialog>
+
+    <dialog id="invio" aria-labelledby="titoloinvio">
+      <form id="spedisci">
+        <h2 id="titoloinvio">Invia via FTP</h2>
+        <label
+          >Cosa
+          <select id="cosa"></select>
+        </label>
+        <label id="rigaparte"
+          >Quale parte
+          <select id="parte"></select>
+        </label>
+        <label
+          >Dove
+          <select id="dove"></select>
+        </label>
+        <div id="salvato" class="azioni">
+          <button type="button" id="modifica">Modifica</button>
+          <button type="button" id="elimina" class="pericolo"></button>
+        </div>
+        <div id="dati">
+          <label
+            >Nome
+            <input type="text" id="f-nome" placeholder="Per esempio NAS" maxlength="60" autocomplete="off" />
+          </label>
+          <div class="indirizzo">
+            <label
+              >Indirizzo
+              <input
+                type="text"
+                id="f-indirizzo"
+                placeholder="192.168.1.10"
+                inputmode="url"
+                autocapitalize="off"
+                autocomplete="off"
+                autocorrect="off"
+                spellcheck="false"
+              />
+            </label>
+            <label
+              >Porta
+              <input type="text" id="f-porta" inputmode="numeric" maxlength="5" autocomplete="off" />
+            </label>
+          </div>
+          <label
+            >Utente
+            <input
+              type="text"
+              id="f-utente"
+              placeholder="Vuoto se non serve"
+              autocapitalize="off"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+            />
+          </label>
+          <label
+            >Password
+            <input type="password" id="f-password" autocomplete="new-password" />
+          </label>
+          <label
+            >Cartella
+            <input
+              type="text"
+              id="f-cartella"
+              placeholder="/"
+              autocapitalize="off"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+            />
+          </label>
+          <label class="spunta"><input type="checkbox" id="f-cifrato" /> Collegamento cifrato (FTPS)</label>
+          <label class="spunta" id="rigasalva"
+            ><input type="checkbox" id="f-salva" /> Salva questo server</label
+          >
+        </div>
+        <p id="erroreinvio" class="pericolo" role="alert" hidden></p>
+        <div class="azioni">
+          <button type="button" id="chiudiinvio">Annulla</button>
+          <button type="submit" id="parti" class="principale">Invia</button>
+        </div>
+      </form>
     </dialog>
 
     <dialog id="chiave" aria-labelledby="serve">
@@ -452,13 +595,72 @@
           byte /= 1000
           i++
         }
-        return `${byte.toLocaleString('it', { maximumFractionDigits: i > 1 && byte < 100 ? 1 : 0 })} ${unita[i]}`
+        return `${byte.toLocaleString('it', { maximumFractionDigits: i > 1 && byte < 100 ? 1 : 0 })}\u00a0${unita[i]}`
       }
 
       function tempo(secondi) {
-        if (secondi < 60) return `${Math.round(secondi)} s`
-        if (secondi < 3600) return `${Math.round(secondi / 60)} min`
-        return `${Math.floor(secondi / 3600)} h ${Math.round((secondi % 3600) / 60)} min`
+        if (secondi < 60) return `${Math.round(secondi)}\u00a0s`
+        if (secondi < 3600) return `${Math.round(secondi / 60)}\u00a0min`
+        return `${Math.floor(secondi / 3600)}\u00a0h ${Math.round((secondi % 3600) / 60)}\u00a0min`
+      }
+
+      const inviando = (i) => ['attivo', 'attesa'].includes(i.stato)
+
+      function pulsante(azioni, testo, chiave, etichetta, classe, spento, fai) {
+        const b = el('button', classe, testo)
+        b.type = 'button'
+        b.dataset.chiave = chiave
+        b.setAttribute('aria-label', etichetta)
+        b.disabled = spento
+        b.onclick = fai
+        azioni.append(b)
+      }
+
+      function rigaInvio(i) {
+        const li = el('li', i.stato)
+        li.append(el('div', 'nome', i.nome))
+        const attivo = i.stato === 'attivo'
+        if (attivo) {
+          const barra = el('progress')
+          barra.max = 100
+          barra.value = i.percento
+          barra.setAttribute('aria-label', `Invio di ${i.nome}`)
+          li.append(barra)
+        }
+        const info = el('div', 'riga sotto')
+        const testi = {
+          attivo: `Invia a ${i.server} · ${i.percento}%`,
+          attesa: `In coda per ${i.server}`,
+          finito: `Arrivato a ${i.server}`,
+          errore: i.errore,
+        }
+        info.append(el('span', 'stato', testi[i.stato]))
+        const numeri = attivo
+          ? [
+              `${peso(i.fatti)} di ${peso(i.totale)}`,
+              i.velocita ? `${peso(i.velocita)}/s` : '',
+              i.restano ? tempo(i.restano) : '',
+            ]
+          : [i.stato === 'errore' ? i.server : '', i.totale ? peso(i.totale) : '']
+        info.append(el('span', attivo ? 'numeri' : '', numeri.filter(Boolean).join(' · ')))
+        li.append(info)
+        if (attivo && i.file && i.file !== i.nome) li.append(el('div', 'sotto nomefile', i.file))
+        const azioni = el('div', 'azioni')
+        const chiave = `invio${i.id}`
+        const bottone = (testo, azione, classe, altro) =>
+          pulsante(azioni, testo, azione + chiave, `${testo} ${i.nome}`, classe, inCorso.has(chiave), () =>
+            esegui(chiave, `/api/invii/${azione}`, { id: i.id, ...altro }),
+          )
+        if (inviando(i)) bottone('Interrompi', 'annulla', 'pericolo')
+        else {
+          if (i.stato === 'errore') {
+            if (i.conflitto) bottone('Sostituisci', 'riprova', 'pericolo', { sostituisci: true })
+            else bottone('Riprova', 'riprova', '')
+          }
+          bottone('Togli', 'togli', '')
+        }
+        li.append(azioni)
+        return li
       }
 
       const estraendo = (d) => ['attivo', 'attesa'].includes(d.archivio?.lavoro?.stato)
@@ -503,15 +705,8 @@
         }
 
         const azioni = el('div', 'azioni')
-        const bottone = (testo, nome, classe, fai) => {
-          const b = el('button', classe, testo)
-          b.type = 'button'
-          b.dataset.chiave = nome + d.id
-          b.setAttribute('aria-label', `${testo} ${d.nome}`)
-          b.disabled = inCorso.has(d.id)
-          b.onclick = fai
-          azioni.append(b)
-        }
+        const bottone = (testo, nome, classe, fai) =>
+          pulsante(azioni, testo, nome + d.id, `${testo} ${d.nome}`, classe, inCorso.has(d.id), fai)
         if (d.gruppo === 'errore') bottone('Riprova', 'riprova', '', () => agisci('riprova', d))
         const occupato = estraendo(d)
         if (occupato) bottone('Interrompi', 'annulla', 'pericolo', () => agisci('annulla', d))
@@ -520,6 +715,9 @@
           bottone(nome, 'estrai', lavoro ? '' : 'principale', () =>
             lavoro?.password ? sblocca(d) : agisci('estrai', d),
           )
+        }
+        if (d.gruppo === 'finito' && !occupato && stato.server) {
+          bottone('Invia', 'invia', '', () => apriInvio(d.archivio?.estratto ? d.archivio.cartella : d.nome))
         }
         if (d.gruppo === 'attivo') bottone('Interrompi', 'rimuovi', 'pericolo', () => chiedi(d))
         else if (!occupato && !d.fuori) bottone('Togli', 'rimuovi', '', () => agisci('rimuovi', d))
@@ -541,6 +739,9 @@
         $('lista').replaceChildren(...lista.map(riga))
         $('lista').hidden = !lista.length
         $('vuoto').hidden = Boolean(lista.length)
+        $('invii').replaceChildren(...stato.invii.map(rigaInvio))
+        $('invii').hidden = !stato.invii.length
+        $('nuovoinvio').disabled = !stato.server
         $('pulisci').hidden = !lista.some((d) => d.gruppo === 'finito' && !d.fuori) || lista.some(estraendo)
         $('pausa').hidden = !lista.length && !stato.pausa
         $('pausa').textContent = stato.pausa ? 'Riprendi' : 'Pausa'
@@ -591,23 +792,27 @@
         clearTimeout(timer)
         const vivo =
           stato?.captcha ||
-          stato?.download.some((d) => d.gruppo === 'attivo' || d.gruppo === 'attesa' || estraendo(d))
+          stato?.download.some((d) => d.gruppo === 'attivo' || d.gruppo === 'attesa' || estraendo(d)) ||
+          stato?.invii.some(inviando)
         if (!document.hidden) timer = setTimeout(aggiorna, vivo ? 3000 : 10000)
       }
       document.addEventListener('visibilitychange', () =>
         document.hidden ? clearTimeout(timer) : aggiorna(),
       )
 
-      async function agisci(azione, d, altro) {
-        inCorso.add(d.id)
+      const agisci = (azione, d, altro) =>
+        esegui(d.id, `/api/${azione}`, { id: d.id, nome: d.nome, ...altro })
+
+      async function esegui(chiave, url, corpo) {
+        inCorso.add(chiave)
         disegna()
         try {
-          await chiama(`/api/${azione}`, { id: d.id, nome: d.nome, ...altro })
+          await chiama(url, corpo)
           avvisa('')
         } catch (e) {
           avvisa(spiega(e))
         }
-        inCorso.delete(d.id)
+        inCorso.delete(chiave)
         await aggiorna()
       }
 
@@ -620,6 +825,149 @@
       $('si').onclick = () => {
         $('conferma').close()
         agisci('rimuovi', daRimuovere)
+      }
+
+      // La finestra di invio. «Modifica» riusa i campi di un server nuovo.
+      let modifico = false
+      let file = []
+
+      function opzioni(select, voci) {
+        select.replaceChildren(
+          ...voci.map(([valore, testo]) => {
+            const o = el('option', '', testo)
+            o.value = valore
+            return o
+          }),
+        )
+      }
+
+      function sbaglio(testo) {
+        $('erroreinvio').textContent = testo
+        $('erroreinvio').hidden = !testo
+      }
+
+      const scelto = () => stato.server.find((s) => s.id === $('dove').value)
+
+      function mostraServer() {
+        const s = scelto()
+        const campi = !s || modifico
+        $('salvato').hidden = campi
+        $('dati').hidden = !campi
+        $('rigasalva').hidden = Boolean(s)
+        $('elimina').textContent = 'Elimina'
+        $('parti').textContent = modifico ? 'Salva e invia' : 'Invia'
+        if (!campi) return
+        $('f-nome').value = s?.nome ?? ''
+        $('f-indirizzo').value = s?.indirizzo ?? ''
+        $('f-porta').value = s?.porta ?? 21
+        $('f-utente').value = s?.utente ?? ''
+        $('f-password').value = ''
+        $('f-password').placeholder = s ? 'Vuota: resta quella salvata' : 'Vuota se non serve'
+        $('f-cartella').value = s?.cartella ?? ''
+        $('f-cifrato').checked = s?.cifrato ?? false
+        $('f-salva').checked = true
+      }
+
+      function elencaServer(id) {
+        opzioni($('dove'), [...stato.server.map((s) => [s.id, s.nome]), ['', 'Nuovo server…']])
+        if (id !== undefined) $('dove').value = id
+        modifico = false
+        mostraServer()
+      }
+
+      async function mostraParti() {
+        const f = file.find((x) => x.nome === $('cosa').value)
+        $('rigaparte').hidden = !f?.cartella
+        opzioni($('parte'), [['', 'Tutta la cartella']])
+        if (!f?.cartella) return
+        try {
+          const dentro = await chiama(`/api/file?dentro=${encodeURIComponent(f.nome)}`)
+          if ($('cosa').value !== f.nome) return
+          opzioni($('parte'), [
+            ['', `Tutta la cartella · ${peso(f.dimensione)}`],
+            ...dentro.map((x) => [x.percorso, `${x.percorso.split('/').pop()} · ${peso(x.dimensione)}`]),
+          ])
+        } catch (e) {
+          sbaglio(spiega(e))
+        }
+      }
+
+      async function apriInvio(nome) {
+        sbaglio('')
+        try {
+          file = await chiama('/api/file')
+        } catch (e) {
+          return avvisa(spiega(e))
+        }
+        if (!file.length) return avvisa('Nella cartella dei download non c’è ancora nessun file.')
+        opzioni(
+          $('cosa'),
+          file.map((f) => [f.nome, `${f.nome}${f.cartella ? '/' : ''} · ${peso(f.dimensione)}`]),
+        )
+        if (file.some((f) => f.nome === nome)) $('cosa').value = nome
+        let ultimo
+        try {
+          ultimo = localStorage.getItem('server')
+        } catch {
+          // Navigazione privata: si parte dal primo server.
+        }
+        elencaServer(stato.server.some((s) => s.id === ultimo) ? ultimo : undefined)
+        $('invio').showModal()
+        mostraParti()
+      }
+      $('nuovoinvio').onclick = () => apriInvio()
+      $('chiudiinvio').onclick = () => $('invio').close()
+      $('cosa').onchange = mostraParti
+      $('dove').onchange = () => {
+        modifico = false
+        mostraServer()
+      }
+      $('modifica').onclick = () => {
+        modifico = true
+        mostraServer()
+      }
+      $('elimina').onclick = async () => {
+        if ($('elimina').textContent === 'Elimina') {
+          $('elimina').textContent = 'Tocca per confermare'
+          return
+        }
+        try {
+          await chiama('/api/server/elimina', { id: $('dove').value })
+          await aggiorna()
+          elencaServer()
+        } catch (e) {
+          sbaglio(spiega(e))
+        }
+      }
+      $('spedisci').onsubmit = async (e) => {
+        e.preventDefault()
+        const s = scelto()
+        const parte = $('rigaparte').hidden ? '' : $('parte').value
+        const corpo = { percorso: $('cosa').value + (parte && `/${parte}`) }
+        if (s) corpo.id = s.id
+        if (!s || modifico) {
+          for (const campo of ['nome', 'indirizzo', 'porta', 'utente', 'password', 'cartella']) {
+            corpo[campo] = $(`f-${campo}`).value
+          }
+          corpo.cifrato = $('f-cifrato').checked
+          corpo.salva = modifico || $('f-salva').checked
+        }
+        $('parti').disabled = true
+        try {
+          await chiama('/api/invia', corpo)
+          try {
+            if (s) localStorage.setItem('server', s.id)
+          } catch {
+            // Vedi sopra.
+          }
+          $('invio').close()
+          avvisa('Aggiunto agli invii.', true)
+          await aggiorna()
+          $('invii').scrollIntoView({ block: 'nearest' })
+        } catch (e) {
+          sbaglio(spiega(e))
+        }
+        $('parti').disabled = false
       }
 
       function sblocca(d) {

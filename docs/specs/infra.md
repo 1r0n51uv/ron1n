@@ -199,7 +199,7 @@ Accettazione:
 
 ### INFRA-012 · Client FTP
 
-Stato: in corso · Richiesta del proprietario il 2026-12-27
+Stato: tolto il 2026-12-27, sostituito da INFRA-015
 
 Dal browser, anche dal telefono, si mandano i file scaricati da qBittorrent e
 pyLoad a server FTP esterni, e viceversa. Lo fa OpenList.
@@ -256,6 +256,27 @@ Accettazione:
 - [ ] Se serve una password la chiede; non resta scritta da nessuna parte.
 - [ ] Un archivio non può scrivere fuori dalla sua cartella. Sotto 1 GB liberi
       ci si ferma.
+
+### INFRA-015 · Inviare i file via FTP
+
+Stato: in corso · Richiesta del proprietario il 2026-12-27
+
+Dalla pagina Scarica si manda un file scaricato o estratto a un server FTP. Prende
+il posto di OpenList.
+
+Accettazione:
+
+- [ ] Si sceglie un file o una cartella dei download, o un solo file al suo
+      interno, anche arrivato da qBittorrent.
+- [ ] Il server è uno salvato o uno nuovo, che si può salvare. Quelli salvati si
+      modificano e si eliminano.
+- [ ] Si vedono percentuale, velocità e tempo che resta. Si interrompe e si
+      riprova; di una cartella riparte da quello che manca.
+- [ ] Un file prende il suo nome solo quando è arrivato tutto, e la dimensione
+      viene controllata se il server la dice.
+- [ ] Un file diverso con lo stesso nome non viene sostituito senza chiederlo.
+- [ ] Le password dei server salvati non arrivano al browser.
+- [ ] Chi invia legge i download senza poterli cambiare.
 
 ## Note
 

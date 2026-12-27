@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pagina "Scarica": incolla un link, lo scarica pyLoad (INFRA-013). Gli
-archivi li estrae estrai.py (INFRA-014).
+archivi li estrae estrai.py (INFRA-014), i file li manda invia.py (INFRA-015).
 
 Solo libreria standard. Il browser non vede mai pyLoad né la sua chiave: qui
 passano solo l'elenco dei download e le azioni della pagina.
@@ -22,6 +22,7 @@ from urllib.parse import unquote, urlsplit
 
 PYLOAD = os.environ.get("PYLOAD_URL", "http://pyload:8000")
 ESTRAI = os.environ.get("ESTRAI_URL", "http://estrai:8081")
+INVIA = os.environ.get("INVIA_URL", "http://invia:8082")
 PORTA = int(os.environ.get("PORTA", "8080"))
 PAGINA = Path(__file__).with_name("index.html")
 MAX_CORPO = 64 * 1024
@@ -98,10 +99,10 @@ def pyload(funzione, dati=None):
         raise ErrorePyload("pyLoad non risponde, forse si sta avviando") from e
 
 
-def officina(percorso, dati=None):
-    """Chiama estrai.py. Restituisce (codice HTTP, risposta)."""
+def interno(base, percorso, dati=None):
+    """Chiama estrai.py o invia.py. Restituisce (codice HTTP, risposta)."""
     richiesta = urllib.request.Request(
-        ESTRAI + percorso, data=None if dati is None else json.dumps(dati).encode()
+        base + percorso, data=None if dati is None else json.dumps(dati).encode()
     )
     try:
         with urllib.request.urlopen(richiesta, timeout=10) as r:
@@ -110,14 +111,14 @@ def officina(percorso, dati=None):
         with e:
             return e.code, json.load(e)
     except (OSError, ValueError, http.client.HTTPException) as e:
-        raise ErrorePyload("L'estrazione non risponde, forse si sta avviando") from e
+        raise ErrorePyload("Una parte del server non risponde, forse si sta avviando") from e
 
 
 def con_archivi(voci):
     """Aggiunge alle voci finite l'estrazione, e in fondo gli archivi della
     cartella che non vengono da pyLoad e non sono ancora estratti."""
     try:
-        codice, archivi = officina("/archivi")
+        codice, archivi = interno(ESTRAI, "/archivi")
     except ErrorePyload:
         return voci
     if codice != 200:
@@ -141,6 +142,15 @@ def con_archivi(voci):
                 }
             )
     return voci
+
+
+def leggi_invii():
+    """Invii in corso e server salvati; server None se invia.py non risponde."""
+    try:
+        codice, dati = interno(INVIA, "/stato")
+    except ErrorePyload:
+        codice = 0
+    return dati if codice == 200 else {"invii": [], "server": None}
 
 
 def spiega(errore):
@@ -235,6 +245,7 @@ class Stato:
             "spazio": self.spazio,
             "captcha": leggi_captcha() if server["captcha"] else None,
             "download": con_archivi(voci),
+            **leggi_invii(),
         }
 
 
@@ -296,13 +307,21 @@ def captcha(corpo):
 
 
 def estrai(corpo):
-    codice, risposta = officina("/estrai", {"nome": corpo.get("nome"), "password": corpo.get("password")})
+    codice, risposta = interno(ESTRAI, "/estrai", {"nome": corpo.get("nome"), "password": corpo.get("password")})
     return codice, risposta.get("errore")
 
 
 def annulla(corpo):
-    codice, risposta = officina("/annulla", {"nome": corpo.get("nome")})
+    codice, risposta = interno(ESTRAI, "/annulla", {"nome": corpo.get("nome")})
     return codice, risposta.get("errore")
+
+
+def a_invia(percorso):
+    def azione(corpo):
+        codice, risposta = interno(INVIA, percorso, corpo)
+        return codice, risposta.get("errore")
+
+    return azione
 
 
 AZIONI = {
@@ -314,6 +333,12 @@ AZIONI = {
     "/api/captcha": captcha,
     "/api/estrai": estrai,
     "/api/annulla": annulla,
+    "/api/invia": a_invia("/invia"),
+    "/api/invii/annulla": a_invia("/annulla"),
+    "/api/invii/riprova": a_invia("/riprova"),
+    "/api/invii/togli": a_invia("/togli"),
+    "/api/server/salva": a_invia("/salva"),
+    "/api/server/elimina": a_invia("/elimina"),
 }
 
 
@@ -349,6 +374,12 @@ class Gestore(BaseHTTPRequestHandler):
         elif percorso == "/api/stato":
             try:
                 self.rispondi(200, STATO.leggi())
+            except ErrorePyload as e:
+                self.rispondi(502, {"errore": str(e)})
+        elif percorso == "/api/file":
+            domanda = urlsplit(self.path).query
+            try:
+                self.rispondi(*interno(INVIA, "/file" + (f"?{domanda}" if domanda else "")))
             except ErrorePyload as e:
                 self.rispondi(502, {"errore": str(e)})
         else:
