@@ -54,6 +54,7 @@ flowchart LR
   caddy --> ios[app iOS]
   caddy --> cont[containers]
   caddy --> ha[Home Assistant]
+  caddy --> jd[JDownloader]
   tablet([Tablet]) -- rete di casa --> ha
   os --> pg[(Postgres)]
   os --> qbt[qBittorrent]

@@ -1,0 +1,31 @@
+# JDownloader 2 (immagine jlesage), comandato dal browser. L'interfaccia non
+# ha login e passa solo da Caddy, sulla rete proxy: la protegge Cloudflare
+# Access (INFRA-011). Niente porte sull'host.
+name: jdownloader
+
+services:
+  jdownloader:
+    image: jlesage/jdownloader-2:v26.12.2
+    restart: unless-stopped
+    environment:
+      USER_ID: ${PUID:-1000}
+      GROUP_ID: ${PGID:-1000}
+      TZ: ${TZ:-Europe/Rome}
+      LANG: it_IT.UTF-8
+      DARK_MODE: "1"
+      # JDownloader si riavvia da solo dopo un aggiornamento o un errore.
+      KEEP_APP_RUNNING: "1"
+      # Senza limite Java si regola sulla RAM del server, che è di tutti.
+      JDOWNLOADER_MAX_MEM: 1G
+    volumes:
+      - config:/config
+      - ${DOWNLOADS_DIR:-/srv/downloads}:/output
+    networks:
+      - proxy
+
+volumes:
+  config:
+
+networks:
+  proxy:
+    external: true

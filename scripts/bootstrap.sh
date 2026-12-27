@@ -640,6 +640,9 @@ ask_stack_env() {
       ron1nos:QBT_USERNAME | ron1nos:QBT_PASSWORD)
         val=$(env_get "$INFRA_DIR/torrent/.env" "$key")
         ;;
+      jdownloader:DOWNLOADS_DIR)
+        val=$(env_get "$INFRA_DIR/torrent/.env" "$key")
+        ;;
       ios:GITHUB_TOKEN | tunnel:TUNNEL_TOKEN)
         env_help "$tmp" "$key" >/dev/tty
         ask_secret "$key (invio = vuoto)"
