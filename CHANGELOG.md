@@ -6,6 +6,7 @@ giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
 ## 2026-12-27
 
+- Nuovo stack `openlist`: client web per server FTP e SFTP su `ftp.ron1n.space`, collegato alla cartella dei download (INFRA-012) ([#94](https://github.com/1r0n51uv/ron1n/pull/94))
 - Nuovo stack `jdownloader`: JDownloader 2 su `jdownloader.ron1n.space`, scarica nella cartella di qBittorrent (INFRA-011) ([#93](https://github.com/1r0n51uv/ron1n/pull/93))
 
 ## 2026-12-23

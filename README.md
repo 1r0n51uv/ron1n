@@ -55,6 +55,7 @@ flowchart LR
   caddy --> cont[containers]
   caddy --> ha[Home Assistant]
   caddy --> jd[JDownloader]
+  caddy --> ol[OpenList]
   tablet([Tablet]) -- rete di casa --> ha
   os --> pg[(Postgres)]
   os --> qbt[qBittorrent]

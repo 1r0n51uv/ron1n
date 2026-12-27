@@ -1,0 +1,38 @@
+# OpenList: client web per server FTP e SFTP, anche dal telefono. Copia fra
+# quei server e la cartella dei download, sul server e in background
+# (INFRA-012). Passa solo da Caddy, sulla rete proxy.
+name: openlist
+
+services:
+  openlist:
+    image: openlistteam/openlist:v4.2.10
+    restart: unless-stopped
+    # Parte da root solo per dare i dati all'utente degli stack, poi gira con
+    # quello. La password vale a ogni avvio: qui e non nei log, dove OpenList
+    # la scriverebbe.
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        chown -R "$$PUID:$$PGID" data
+        su-exec "$$PUID:$$PGID" ./openlist admin set "$$OPENLIST_ADMIN_PASSWORD" >/dev/null
+        unset OPENLIST_ADMIN_PASSWORD
+        exec su-exec "$$PUID:$$PGID" /entrypoint.sh
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Europe/Rome}
+      OPENLIST_ADMIN_PASSWORD: ${OPENLIST_ADMIN_PASSWORD:?manca OPENLIST_ADMIN_PASSWORD in infra/openlist/.env}
+    volumes:
+      - data:/opt/openlist/data
+      - ${DOWNLOADS_DIR:-/srv/downloads}:/downloads
+    networks:
+      - proxy
+
+volumes:
+  # Anche gli indirizzi e le password dei server FTP collegati.
+  data:
+
+networks:
+  proxy:
+    external: true

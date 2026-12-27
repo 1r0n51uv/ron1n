@@ -14,6 +14,7 @@ Uno stack Docker Compose per cartella. Sul server il repo è clonato in
 | `containers`    | Pagina per accendere, spegnere e riavviare i container ([README](containers/README.md))                  |
 | `homeassistant` | Home Assistant, dispositivi di casa per il tablet all'ingresso ([README](homeassistant/README.md))       |
 | `jdownloader`   | JDownloader, download dai siti di file hosting ([README](jdownloader/README.md))                         |
+| `openlist`      | OpenList, client web per server FTP e SFTP ([README](openlist/README.md))                                |
 | `postgres`      | Postgres condiviso dalle app ([README](postgres/README.md))                                              |
 | `ron1nos`       | Dashboard ron1nOS su `home.ron1n.space` ([README](ron1nos/README.md))                                    |
 | `ios`           | Build delle app iOS con xtool e pagina `ios.ron1n.space` ([README](ios/README.md))                       |
@@ -51,7 +52,8 @@ non viene avviato finché non lo crei. Specifica:
    [`infra.sh`](../infra.sh); se il suo `.env` ha password, aggiungi la
    generazione in `make_envs`.
 2. Aggiungi un blocco in `proxy/Caddyfile`, poi
-   `docker compose -f proxy/compose.yaml exec caddy caddy reload --config /etc/caddy/Caddyfile`.
+   `docker compose -f proxy/compose.yaml restart caddy`. Dopo un `git pull` il
+   solo `caddy reload` non basta: il container vede ancora il file di prima.
 3. Per le immagini delle tue app su GHCR parti da
    [`_app-template/compose.yaml`](_app-template/compose.yaml): ha già
    l'etichetta `com.centurylinklabs.watchtower.enable: "true"`, così

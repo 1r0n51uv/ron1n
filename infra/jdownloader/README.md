@@ -7,7 +7,7 @@ che mostra la sua finestra nel browser. Specifica: INFRA-011 in
 
 ## Primo avvio
 
-1. `./infra.sh up jdownloader`, poi ricarica Caddy (vedi
+1. `./infra.sh up jdownloader`, poi riavvia Caddy (vedi
    [`infra/README.md`](../README.md)).
 2. Apri `https://jdownloader.ron1n.space`, dietro Cloudflare Access. La prima
    volta JDownloader si aggiorna da solo e ci mette qualche minuto.
