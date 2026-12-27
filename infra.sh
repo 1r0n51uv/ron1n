@@ -179,12 +179,16 @@ make_envs() {
     "PUID=$OWNER_UID" "PGID=$OWNER_GID" \
     "QBT_PASSWORD=$(rand)"
 
-  # Scarica nella stessa cartella di qBittorrent (INFRA-011).
+  # Usano la stessa cartella di qBittorrent (INFRA-011, INFRA-012).
   dl=
   [ ! -f "$INFRA/torrent/.env" ] || dl=$(env_get "$INFRA/torrent/.env" DOWNLOADS_DIR)
   env_create "$INFRA/jdownloader" \
     "PUID=$OWNER_UID" "PGID=$OWNER_GID" \
     "DOWNLOADS_DIR=${dl:-/srv/downloads}"
+  env_create "$INFRA/openlist" \
+    "PUID=$OWNER_UID" "PGID=$OWNER_GID" \
+    "DOWNLOADS_DIR=${dl:-/srv/downloads}" \
+    "OPENLIST_ADMIN_PASSWORD=$(rand)"
 
   env_create "$INFRA/ios" "PUID=$OWNER_UID" "PGID=$OWNER_GID"
 

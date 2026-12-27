@@ -212,6 +212,20 @@
     ]
   },
   {
+    "id": "openlist",
+    "categoria": "Server",
+    "nome": "Server · Accesso OpenList",
+    "uri": "https://ftp.ron1n.space",
+    "applica": true,
+    "note": "Client FTP. L'utente è admin.",
+    "destinazioni": [
+      {
+        "file": "infra/openlist/.env",
+        "chiave": "OPENLIST_ADMIN_PASSWORD"
+      }
+    ]
+  },
+  {
     "id": "github-ios",
     "categoria": "Server",
     "nome": "Server · Token GitHub build iOS",

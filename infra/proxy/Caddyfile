@@ -36,6 +36,12 @@ http://*.{$DOMINIO} {
 		reverse_proxy jdownloader:5800
 	}
 
+	# OpenList, client web per server FTP e SFTP (stack openlist).
+	@ftp host ftp.{$DOMINIO}
+	handle @ftp {
+		reverse_proxy openlist:5244
+	}
+
 	# Interfaccia web di Glances (stack glances, rete dell'host).
 	@glances host glances.{$DOMINIO}
 	handle @glances {

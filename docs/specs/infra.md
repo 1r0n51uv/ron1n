@@ -197,6 +197,23 @@ Accettazione:
       dell'utente degli stack.
 - [ ] Versione fissa; i dati stanno in un volume e restano dopo `down`.
 
+### INFRA-012 · Client FTP
+
+Stato: in corso · Richiesta del proprietario il 2026-12-27
+
+Dal browser, anche dal telefono, si mandano i file scaricati da qBittorrent e
+JDownloader a server FTP esterni, e viceversa. Lo fa OpenList.
+
+Accettazione:
+
+- [ ] Si usa da `ftp.ron1n.space`, dietro Cloudflare Access e con un suo login.
+- [ ] Mostra la cartella dei download e i server FTP o SFTP collegati.
+- [ ] La copia la fa il server: continua anche a pagina chiusa.
+- [ ] Nessuna porta sull'host; i file copiati nei download sono dell'utente
+      degli stack.
+- [ ] La password di accesso sta nel vault e non compare nei log.
+- [ ] Versione fissa; i dati stanno in un volume e restano dopo `down`.
+
 ## Note
 
 - Niente backup, per scelta del 2026-10-22: lo spegnimento non salva nulla. Fa
