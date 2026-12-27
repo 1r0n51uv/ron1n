@@ -6,6 +6,7 @@ giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
 ## 2026-12-27
 
+- La pagina Scarica manda i file scaricati o estratti a un server FTP, salvato o nuovo, con la percentuale. Tolto `openlist` (INFRA-015) ([#97](https://github.com/1r0n51uv/ron1n/pull/97))
 - La pagina Scarica estrae gli archivi in una cartella con lo stesso nome, con la percentuale (INFRA-014) ([#96](https://github.com/1r0n51uv/ron1n/pull/96))
 - `scarica.ron1n.space`: dal telefono incolli un link e il server lo scarica, con avanzamento ed errori. Nuovo stack `pyload` al posto di `jdownloader` (INFRA-013) ([#95](https://github.com/1r0n51uv/ron1n/pull/95))
 - Nuovo stack `openlist`: client web per server FTP e SFTP su `ftp.ron1n.space`, collegato alla cartella dei download (INFRA-012) ([#94](https://github.com/1r0n51uv/ron1n/pull/94))

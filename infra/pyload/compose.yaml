@@ -31,6 +31,7 @@ services:
       PYTHONDONTWRITEBYTECODE: "1"
       PYLOAD_URL: http://pyload:8000
       ESTRAI_URL: http://estrai:8081
+      INVIA_URL: http://invia:8082
       PYLOAD_PASSWORD: ${PYLOAD_PASSWORD:?manca PYLOAD_PASSWORD in infra/pyload/.env}
     volumes:
       - ./app:/app:ro
@@ -73,11 +74,41 @@ services:
     mem_limit: 2g
     cpu_shares: 256
 
+  # Manda i file scaricati ai server FTP (INFRA-015). Legge i download e basta;
+  # dalla rete uscita raggiunge i server, dall'interna lo chiama la pagina.
+  invia:
+    image: python:3.14-alpine
+    restart: unless-stopped
+    init: true
+    command: ["python", "-u", "/app/invia.py"]
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Europe/Rome}
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./app:/app:ro
+      - ${DOWNLOADS_DIR:-/srv/downloads}:/downloads:ro
+      - server:/dati
+    networks:
+      - interna
+      - uscita
+    read_only: true
+    # Servono solo all'avvio, per passare da root all'utente degli stack.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+
 volumes:
   config:
+  # I server FTP salvati, password comprese.
+  server:
 
 networks:
   interna:
     internal: true
+  uscita:
   proxy:
     external: true

@@ -1,6 +1,7 @@
 # pyload
 
-Scarica dai link incollati dal telefono. Specifica: INFRA-013 in
+Scarica dai link incollati dal telefono, estrae gli archivi e manda i file ai
+server FTP. Specifiche: da INFRA-013 a INFRA-015 in
 [`docs/specs/infra.md`](../../docs/specs/infra.md).
 
 - **[`scarica.ron1n.space`](https://scarica.ron1n.space)**: la pagina di tutti i
@@ -15,8 +16,7 @@ Tutte e due stanno dietro Cloudflare Access. La pagina non ha un altro login.
 ## Primo avvio
 
 `./infra.sh up pyload`, poi riavvia Caddy. I file finiscono in `DOWNLOADS_DIR`, la
-stessa cartella dello stack [`torrent`](../torrent/README.md), visibile anche in
-[`openlist`](../openlist/README.md).
+stessa cartella dello stack [`torrent`](../torrent/README.md).
 
 ## Estrarre gli archivi
 
@@ -27,6 +27,22 @@ di un archivio in più parti si estrae la prima, quando ci sono tutte.
 
 Lo fa [`app/estrai.py`](app/estrai.py) nel container `estrai`, una per volta: è su
 una rete che non esce, raggiungibile solo dalla pagina. Specifica: INFRA-014.
+
+## Inviare via FTP
+
+**Invia**, accanto a un download finito, o **Invia un file** per tutto quello che
+c'è nella cartella. Si sceglie cosa e il server: uno salvato, o uno nuovo da
+salvare. L'indirizzo può essere `host:porta`; senza utente l'accesso è anonimo.
+
+- Durante l'invio il file sul server si chiama `nome.parte`, e prende il suo nome
+  quando è arrivato tutto. Quelli già arrivati, con la stessa dimensione, si
+  saltano: riprovare una cartella riparte da quello che manca.
+- FTP non cifra né la password né i file. Con FTPS il certificato del server dev'essere
+  valido. SFTP non c'è.
+- I server salvati, password comprese, stanno nel volume `pyload_server`, che legge
+  solo il container `invia`. L'elenco degli invii si svuota quando riparte.
+
+Lo fa [`app/invia.py`](app/invia.py), che vede i download in sola lettura.
 
 ## Dal menu Condividi di iPhone
 
