@@ -44,6 +44,8 @@
       .nome,
       details,
       #quale,
+      #diquale,
+      .stato,
       #avviso {
         overflow-wrap: anywhere;
       }
@@ -290,6 +292,9 @@
       dialog .azioni {
         margin: 0;
       }
+      dialog input + .azioni {
+        margin-top: 14px;
+      }
       #tocco {
         position: fixed;
         left: -99px;
@@ -378,6 +383,27 @@
       </div>
     </dialog>
 
+    <dialog id="chiave" aria-labelledby="serve">
+      <form id="sblocca">
+        <h2 id="serve">Password dell'archivio</h2>
+        <p id="diquale" class="sotto"></p>
+        <input
+          type="text"
+          id="password"
+          aria-label="Password dell'archivio"
+          autocapitalize="off"
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+          required
+        />
+        <div class="azioni">
+          <button type="button" id="lascia">Annulla</button>
+          <button type="submit" class="principale">Estrai</button>
+        </div>
+      </form>
+    </dialog>
+
     <!-- Su iPhone il cambio di un interruttore dà il tocco aptico. -->
     <label id="tocco" aria-hidden="true"><input type="checkbox" switch tabindex="-1" /></label>
 
@@ -388,6 +414,7 @@
       let stato = null
       let disegnato = ''
       let daRimuovere = null
+      let daSbloccare = null
       let timer = 0
       let spegniAvviso = 0
       let erroreLettura = false
@@ -434,19 +461,29 @@
         return `${Math.floor(secondi / 3600)} h ${Math.round((secondi % 3600) / 60)} min`
       }
 
+      const estraendo = (d) => ['attivo', 'attesa'].includes(d.archivio?.lavoro?.stato)
+
       function riga(d) {
         const li = el('li', d.gruppo)
         li.append(el('div', 'nome', d.nome))
         const scarica = d.percento !== undefined
-        if (scarica) {
+        const lavoro = d.archivio?.lavoro
+        const estrae = lavoro?.stato === 'attivo'
+        if (scarica || estrae) {
           const barra = el('progress')
           barra.max = 100
-          barra.value = d.percento
-          barra.setAttribute('aria-label', `Avanzamento di ${d.nome}`)
+          barra.value = scarica ? d.percento : lavoro.percento
+          barra.setAttribute('aria-label', `${scarica ? 'Avanzamento' : 'Estrazione'} di ${d.nome}`)
           li.append(barra)
         }
         const info = el('div', 'riga sotto')
-        info.append(el('span', 'stato', scarica ? `${d.percento}%` : d.stato))
+        let testo = scarica ? `${d.percento}%` : d.stato
+        if (estrae) testo = `Estrae · ${lavoro.percento}%`
+        else if (lavoro?.stato === 'attesa') testo = "In coda per l'estrazione"
+        else if (lavoro?.stato === 'errore') testo = lavoro.errore
+        else if (d.archivio?.estratto) testo = `Estratto in ${d.archivio.cartella}`
+        if (lavoro) li.className = lavoro.stato
+        info.append(el('span', 'stato', testo))
         const numeri = scarica
           ? [
               d.totale ? `${peso(d.fatti)} di ${peso(d.totale)}` : peso(d.fatti),
@@ -476,8 +513,16 @@
           azioni.append(b)
         }
         if (d.gruppo === 'errore') bottone('Riprova', 'riprova', '', () => agisci('riprova', d))
+        const occupato = estraendo(d)
+        if (occupato) bottone('Interrompi', 'annulla', 'pericolo', () => agisci('annulla', d))
+        else if (d.archivio && !d.archivio.estratto) {
+          const nome = lavoro?.password ? 'Password' : lavoro ? 'Riprova' : 'Estrai'
+          bottone(nome, 'estrai', lavoro ? '' : 'principale', () =>
+            lavoro?.password ? sblocca(d) : agisci('estrai', d),
+          )
+        }
         if (d.gruppo === 'attivo') bottone('Interrompi', 'rimuovi', 'pericolo', () => chiedi(d))
-        else bottone('Togli', 'rimuovi', '', () => agisci('rimuovi', d))
+        else if (!occupato && !d.fuori) bottone('Togli', 'rimuovi', '', () => agisci('rimuovi', d))
         li.append(azioni)
         return li
       }
@@ -496,7 +541,7 @@
         $('lista').replaceChildren(...lista.map(riga))
         $('lista').hidden = !lista.length
         $('vuoto').hidden = Boolean(lista.length)
-        $('pulisci').hidden = !lista.some((d) => d.gruppo === 'finito')
+        $('pulisci').hidden = !lista.some((d) => d.gruppo === 'finito' && !d.fuori) || lista.some(estraendo)
         $('pausa').hidden = !lista.length && !stato.pausa
         $('pausa').textContent = stato.pausa ? 'Riprendi' : 'Pausa'
         $('pausa').className = stato.pausa ? 'principale' : ''
@@ -545,18 +590,19 @@
         }
         clearTimeout(timer)
         const vivo =
-          stato?.captcha || stato?.download.some((d) => d.gruppo === 'attivo' || d.gruppo === 'attesa')
+          stato?.captcha ||
+          stato?.download.some((d) => d.gruppo === 'attivo' || d.gruppo === 'attesa' || estraendo(d))
         if (!document.hidden) timer = setTimeout(aggiorna, vivo ? 3000 : 10000)
       }
       document.addEventListener('visibilitychange', () =>
         document.hidden ? clearTimeout(timer) : aggiorna(),
       )
 
-      async function agisci(azione, d) {
+      async function agisci(azione, d, altro) {
         inCorso.add(d.id)
         disegna()
         try {
-          await chiama(`/api/${azione}`, { id: d.id })
+          await chiama(`/api/${azione}`, { id: d.id, nome: d.nome, ...altro })
           avvisa('')
         } catch (e) {
           avvisa(spiega(e))
@@ -574,6 +620,19 @@
       $('si').onclick = () => {
         $('conferma').close()
         agisci('rimuovi', daRimuovere)
+      }
+
+      function sblocca(d) {
+        daSbloccare = d
+        $('diquale').textContent = d.nome
+        $('password').value = ''
+        $('chiave').showModal()
+      }
+      $('lascia').onclick = () => $('chiave').close()
+      $('sblocca').onsubmit = (e) => {
+        e.preventDefault()
+        $('chiave').close()
+        agisci('estrai', daSbloccare, { password: $('password').value })
       }
 
       async function premi(bottone, url, corpo, fatto) {

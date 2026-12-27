@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test della pagina Scarica (INFRA-013), con un pyLoad finto."""
+"""Test della pagina Scarica (INFRA-013), con pyLoad ed estrazione finti."""
 
 import http.client
 import importlib.util
@@ -87,6 +87,35 @@ class PyloadFinto(BaseHTTPRequestHandler):
         self.invia(200, None)
 
 
+class OfficinaFinta(BaseHTTPRequestHandler):
+    chiamate = []
+    codice = 200
+    lavoro = {"stato": "attivo", "percento": 45, "errore": "", "password": False}
+
+    log_message = PyloadFinto.log_message
+    invia = PyloadFinto.invia
+
+    def do_GET(self):
+        voce = {"cartella": "fatto", "estratto": False, "dimensione": 9, "lavoro": self.lavoro}
+        libero = {"cartella": "altro", "estratto": False, "dimensione": 7, "lavoro": None}
+        archivi = {
+            "fatto.zip": voce,
+            # Sta ancora scaricando: non va offerto.
+            "dopo.zip": libero,
+            "altro.rar": libero,
+            "vecchio.7z": libero | {"estratto": True},
+        }
+        self.invia(self.codice, archivi)
+
+    def do_POST(self):
+        corpo = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.chiamate.append((self.path, corpo))
+        if corpo["nome"] == "assente.zip":
+            self.invia(404, {"errore": "L'archivio non c'è più"})
+        else:
+            self.invia(200, {"ok": True})
+
+
 def avvia(gestore):
     s = ThreadingHTTPServer(("127.0.0.1", 0), gestore)
     threading.Thread(target=s.serve_forever, daemon=True).start()
@@ -97,17 +126,21 @@ class Scarica(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.finto, cls.pagina = avvia(PyloadFinto), avvia(srv.Gestore)
+        cls.officina = avvia(OfficinaFinta)
+        srv.ESTRAI = f"http://127.0.0.1:{cls.officina.server_port}"
         srv.PYLOAD = f"http://127.0.0.1:{cls.finto.server_port}"
 
     @classmethod
     def tearDownClass(cls):
-        for s in (cls.finto, cls.pagina):
+        for s in (cls.finto, cls.pagina, cls.officina):
             s.shutdown()
             s.server_close()
 
     def setUp(self):
         os.environ["PYLOAD_PASSWORD"] = "segreta"
         PyloadFinto.chiamate.clear()
+        OfficinaFinta.chiamate.clear()
+        OfficinaFinta.codice = 200
         PyloadFinto.captcha, PyloadFinto.codice = None, 200
         srv.STATO = srv.Stato()
 
@@ -138,7 +171,7 @@ class Scarica(unittest.TestCase):
     def test_avanzamento_ed_errori(self):
         codice, s = self.stato()
         self.assertEqual(codice, 200)
-        self.assertEqual([d["id"] for d in s["download"]], [1, 3, 2, 5, 4])
+        self.assertEqual([d["id"] for d in s["download"]], [1, 3, 2, 5, 4, "archivio:altro.rar"])
         voci = {d["id"]: d for d in s["download"]}
         self.assertEqual((voci[1]["percento"], voci[1]["fatti"], voci[1]["restano"]), (60, 600, 8))
         self.assertEqual((voci[2]["nome"], voci[2]["stato"]), ("perso ora.zip", "Il file non esiste più"))
@@ -196,6 +229,30 @@ class Scarica(unittest.TestCase):
         self.assertEqual(self.fai("/api/rimuovi", {"id": True})[0], 400)
         self.assertEqual(self.fai("/api/rimuovi", [])[0], 400)
         self.assertEqual(PyloadFinto.chiamate, [])
+
+    def test_estrazione(self):
+        voci = {d["nome"]: d for d in self.stato()[1]["download"]}
+        self.assertEqual(voci["fatto.zip"]["archivio"]["lavoro"]["percento"], 45)
+        self.assertNotIn("archivio", voci["dopo.zip"])
+        self.assertTrue(voci["altro.rar"]["fuori"])
+        self.assertNotIn("vecchio.7z", voci)
+
+        self.assertEqual(self.fai("/api/estrai", {"nome": "fatto.zip", "password": "x"})[0], 200)
+        self.assertEqual(self.fai("/api/annulla", {"nome": "fatto.zip"})[0], 200)
+        self.assertEqual(
+            OfficinaFinta.chiamate,
+            [
+                ("/estrai", {"nome": "fatto.zip", "password": "x"}),
+                ("/annulla", {"nome": "fatto.zip"}),
+            ],
+        )
+        codice, dati = self.fai("/api/estrai", {"nome": "assente.zip"})
+        self.assertEqual((codice, dati["errore"]), (404, "L'archivio non c'è più"))
+
+    def test_senza_estrazione_i_download_restano(self):
+        OfficinaFinta.codice = 500
+        codice, s = self.stato()
+        self.assertEqual((codice, len(s["download"])), (200, 5))
 
     def test_captcha(self):
         PyloadFinto.captcha = {"tid": 7, "data": {"src": "data:image/png;base64,AA"}, "result_type": "textual"}

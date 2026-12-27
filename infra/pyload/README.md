@@ -18,6 +18,16 @@ Tutte e due stanno dietro Cloudflare Access. La pagina non ha un altro login.
 stessa cartella dello stack [`torrent`](../torrent/README.md), visibile anche in
 [`openlist`](../openlist/README.md).
 
+## Estrarre gli archivi
+
+Un archivio scaricato ha il pulsante **Estrai**: i file finiscono in una cartella
+accanto, con lo stesso nome senza estensione, e l'archivio resta. Si vede la
+percentuale e si può interrompere. Vale per zip, 7z, rar e tar, anche compressi;
+di un archivio in più parti si estrae la prima, quando ci sono tutte.
+
+Lo fa [`app/estrai.py`](app/estrai.py) nel container `estrai`, una per volta: è su
+una rete che non esce, raggiungibile solo dalla pagina. Specifica: INFRA-014.
+
 ## Dal menu Condividi di iPhone
 
 In Comandi Rapidi crea un comando che riceve **URL** dal foglio di condivisione,

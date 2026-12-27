@@ -236,6 +236,27 @@ Accettazione:
 - [ ] I file finiscono nella cartella dei download di qBittorrent, di proprietà
       dell'utente degli stack.
 
+### INFRA-014 · Estrarre gli archivi
+
+Stato: in corso · Richiesta del proprietario il 2026-12-27
+
+Dalla pagina Scarica si estrae un archivio scaricato.
+
+Accettazione:
+
+- [ ] Un download completato che è un archivio (zip, 7z, rar, tar anche
+      compresso) ha il pulsante Estrai. Così anche gli archivi arrivati nella
+      cartella per altre vie, finché non sono estratti.
+- [ ] I file finiscono in una cartella accanto all'archivio, con il suo nome senza
+      estensione. L'archivio resta.
+- [ ] Si vede la percentuale, e si può interrompere.
+- [ ] La cartella compare solo a estrazione finita: un errore, un'interruzione o
+      un riavvio non lasciano file a metà.
+- [ ] Una cartella che c'è già non viene toccata.
+- [ ] Se serve una password la chiede; non resta scritta da nessuna parte.
+- [ ] Un archivio non può scrivere fuori dalla sua cartella. Sotto 1 GB liberi
+      ci si ferma.
+
 ## Note
 
 - Niente backup, per scelta del 2026-10-22: lo spegnimento non salva nulla. Fa
