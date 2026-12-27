@@ -226,6 +226,20 @@
     ]
   },
   {
+    "id": "pyload",
+    "categoria": "Server",
+    "nome": "Server · Accesso pyLoad",
+    "uri": "https://pyload.ron1n.space",
+    "applica": true,
+    "note": "Per gli account premium e le impostazioni. L'utente è pyload.",
+    "destinazioni": [
+      {
+        "file": "infra/pyload/.env",
+        "chiave": "PYLOAD_PASSWORD"
+      }
+    ]
+  },
+  {
     "id": "github-ios",
     "categoria": "Server",
     "nome": "Server · Token GitHub build iOS",

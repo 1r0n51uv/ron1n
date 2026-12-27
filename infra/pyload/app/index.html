@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Scarica" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Scarica · ron1n</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff2a2a'/%3E%3Cpath d='M16 7v13m-6-6 6 6 6-6M9 25h14' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --rosso: #ff2a2a;
+        --rosso-testo: #ff6b6b;
+        --verde: #32d15f;
+        --tenue: #a1a1a8;
+        --bordo: rgb(255 255 255 / 0.1);
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px)
+          calc(env(safe-area-inset-bottom) + 32px) calc(env(safe-area-inset-left) + 16px);
+        background: #000;
+        color: #f5f5f7;
+        font:
+          16px/1.4 'IBM Plex Sans',
+          system-ui,
+          sans-serif;
+      }
+      /* Nomi e messaggi non hanno spazi dove andare a capo; i pulsanti sì. */
+      .nome,
+      details,
+      #quale,
+      #avviso {
+        overflow-wrap: anywhere;
+      }
+      header,
+      .titolo {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        margin: 0 4px 14px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 30px;
+      }
+      h2 {
+        margin: 0;
+        font-size: 19px;
+      }
+      #riepilogo {
+        text-align: right;
+      }
+      .sotto {
+        color: var(--tenue);
+        font-size: 14px;
+      }
+      .numeri {
+        font-family: 'IBM Plex Mono', ui-monospace, monospace;
+        font-size: 13px;
+      }
+      .scheda {
+        border: 1px solid var(--bordo);
+        border-radius: 20px;
+        background: #111113;
+      }
+      #nuovo,
+      #captcha {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding: 12px;
+      }
+      /* Sotto i 16px iPhone ingrandisce la pagina quando si scrive. */
+      textarea,
+      input[type='text'] {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid var(--bordo);
+        border-radius: 14px;
+        background: #000;
+        color: inherit;
+        font: inherit;
+        font-size: 16px;
+      }
+      textarea {
+        display: block;
+        min-height: 76px;
+        max-height: 40vh;
+        resize: none;
+      }
+      textarea:focus,
+      input:focus {
+        border-color: rgb(255 255 255 / 0.4);
+        outline: none;
+      }
+      .coppia {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 10px;
+      }
+      button,
+      .bottone {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 22px;
+        white-space: nowrap;
+        background: rgb(255 255 255 / 0.12);
+        color: inherit;
+        font: inherit;
+        font-size: 15px;
+        text-decoration: none;
+        cursor: pointer;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        transition:
+          transform 0.12s,
+          background 0.12s;
+      }
+      button:active,
+      .bottone:active {
+        transform: scale(0.95);
+        background: rgb(255 255 255 / 0.28);
+      }
+      button:focus-visible,
+      .bottone:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+      button:disabled {
+        opacity: 0.45;
+      }
+      .grande {
+        min-height: 52px;
+        border-radius: 26px;
+        font-size: 17px;
+        font-weight: 600;
+      }
+      /* Rosso scuro abbastanza da leggerci sopra il bianco. */
+      .principale {
+        background: #d91616;
+        color: #fff;
+      }
+      .principale:active {
+        background: #a80f0f;
+      }
+      .pericolo {
+        color: var(--rosso-testo);
+      }
+      #avviso {
+        margin: 0 0 14px;
+        padding: 12px 14px;
+        border: 1px solid var(--rosso);
+        border-radius: 14px;
+        color: var(--rosso-testo);
+      }
+      #avviso.bene {
+        border-color: var(--verde);
+        color: var(--verde);
+      }
+      .titolo {
+        margin: 22px 4px 10px;
+        min-height: 44px;
+      }
+      ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        overflow: hidden;
+      }
+      li {
+        padding: 14px;
+      }
+      li + li {
+        border-top: 1px solid var(--bordo);
+      }
+      .nome {
+        font-weight: 600;
+      }
+      .errore .stato {
+        color: var(--rosso-testo);
+      }
+      .finito .stato {
+        color: var(--verde);
+      }
+      .riga {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 2px 12px;
+        margin-top: 4px;
+      }
+      progress {
+        display: block;
+        width: 100%;
+        height: 6px;
+        margin: 10px 0 6px;
+        border: 0;
+        border-radius: 3px;
+        background: rgb(255 255 255 / 0.14);
+        overflow: hidden;
+        appearance: none;
+        -webkit-appearance: none;
+      }
+      progress::-webkit-progress-bar {
+        background: rgb(255 255 255 / 0.14);
+      }
+      progress::-webkit-progress-value {
+        border-radius: 3px;
+        background: var(--rosso);
+      }
+      progress::-moz-progress-bar {
+        border-radius: 3px;
+        background: var(--rosso);
+      }
+      details {
+        margin-top: 4px;
+        color: var(--tenue);
+        font-size: 14px;
+      }
+      summary {
+        min-height: 44px;
+        line-height: 44px;
+        cursor: pointer;
+      }
+      .azioni {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .azioni button {
+        flex: 1;
+      }
+      .titolo .azioni {
+        margin: 0;
+      }
+      #vuoto {
+        padding: 34px 20px;
+        text-align: center;
+      }
+      #captcha img {
+        max-width: 100%;
+        min-height: 60px;
+        margin: 0 auto;
+        border-radius: 10px;
+        background: #fff;
+        object-fit: contain;
+      }
+      footer {
+        display: flex;
+        justify-content: center;
+        margin-top: 24px;
+      }
+      dialog {
+        width: min(360px, calc(100vw - 32px));
+        padding: 22px;
+        border: 1px solid var(--bordo);
+        border-radius: 24px;
+        background: #1c1c1f;
+        color: inherit;
+      }
+      dialog::backdrop {
+        background: rgb(0 0 0 / 0.65);
+      }
+      dialog p {
+        margin: 6px 0 18px;
+      }
+      dialog .azioni {
+        margin: 0;
+      }
+      #tocco {
+        position: fixed;
+        left: -99px;
+        opacity: 0;
+        pointer-events: none;
+      }
+      @media (min-width: 720px) {
+        body {
+          max-width: 760px;
+          margin: 0 auto;
+        }
+        .azioni {
+          justify-content: flex-end;
+        }
+        li .azioni button {
+          flex: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Scarica</h1>
+      <span id="riepilogo" class="sotto numeri">Carico…</span>
+    </header>
+
+    <p id="avviso" role="status" hidden></p>
+
+    <form id="nuovo" class="scheda">
+      <textarea
+        id="testo"
+        aria-label="Link da scaricare"
+        placeholder="Incolla uno o più link"
+        inputmode="url"
+        autocapitalize="off"
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+      ></textarea>
+      <div class="coppia">
+        <button type="button" id="incolla" class="grande">Incolla</button>
+        <button type="submit" id="scarica" class="grande principale">Scarica</button>
+      </div>
+    </form>
+
+    <form id="captcha" class="scheda" hidden>
+      <h2>Serve un captcha</h2>
+      <img id="immagine" alt="Immagine con il testo da scrivere" />
+      <input
+        type="text"
+        id="risposta"
+        aria-label="Testo dell'immagine"
+        placeholder="Scrivi quello che leggi"
+        autocapitalize="off"
+        autocomplete="off"
+        autocorrect="off"
+      />
+      <button type="submit" id="invia" class="grande principale">Invia</button>
+      <p id="altrove" class="sotto">Questo si risolve solo nell'interfaccia di pyLoad.</p>
+      <a id="risolvi" class="bottone grande principale" target="_blank" rel="noopener">Apri pyLoad</a>
+    </form>
+
+    <div class="titolo">
+      <h2>Download</h2>
+      <div class="azioni">
+        <button type="button" id="pulisci" hidden>Pulisci</button>
+        <button type="button" id="pausa" hidden></button>
+      </div>
+    </div>
+    <ul id="lista" class="scheda" hidden></ul>
+    <p id="vuoto" class="scheda sotto" hidden>Nessun download. Incolla un link qui sopra.</p>
+
+    <footer><a id="pyload" class="bottone" target="_blank" rel="noopener">Account e impostazioni</a></footer>
+
+    <dialog id="conferma" aria-labelledby="domanda">
+      <h2 id="domanda">Interrompere il download?</h2>
+      <p id="quale" class="sotto"></p>
+      <div class="azioni">
+        <button type="button" id="no">Continua</button>
+        <button type="button" id="si" class="pericolo">Interrompi</button>
+      </div>
+    </dialog>
+
+    <!-- Su iPhone il cambio di un interruttore dà il tocco aptico. -->
+    <label id="tocco" aria-hidden="true"><input type="checkbox" switch tabindex="-1" /></label>
+
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const inCorso = new Set()
+      const aperti = new Set()
+      let stato = null
+      let disegnato = ''
+      let daRimuovere = null
+      let timer = 0
+      let spegniAvviso = 0
+      let erroreLettura = false
+
+      const completa = location.hostname.replace(/^scarica\./, 'pyload.')
+      for (const id of ['pyload', 'risolvi']) $(id).href = `https://${completa}/`
+
+      function vibra() {
+        if (navigator.vibrate) navigator.vibrate(10)
+        else $('tocco').click()
+      }
+      document.addEventListener('click', (e) => {
+        if (e.isTrusted && e.target.closest('button, .bottone, summary')) vibra()
+      })
+
+      function el(tag, classe, testo) {
+        const e = document.createElement(tag)
+        if (classe) e.className = classe
+        if (testo) e.textContent = testo
+        return e
+      }
+
+      function avvisa(testo, bene = false) {
+        clearTimeout(spegniAvviso)
+        $('avviso').textContent = testo
+        $('avviso').className = bene ? 'bene' : ''
+        $('avviso').hidden = !testo
+        if (bene) spegniAvviso = setTimeout(() => avvisa(''), 4000)
+      }
+
+      function peso(byte) {
+        const unita = ['B', 'KB', 'MB', 'GB', 'TB']
+        let i = 0
+        while (byte >= 1000 && i < unita.length - 1) {
+          byte /= 1000
+          i++
+        }
+        return `${byte.toLocaleString('it', { maximumFractionDigits: i > 1 && byte < 100 ? 1 : 0 })} ${unita[i]}`
+      }
+
+      function tempo(secondi) {
+        if (secondi < 60) return `${Math.round(secondi)} s`
+        if (secondi < 3600) return `${Math.round(secondi / 60)} min`
+        return `${Math.floor(secondi / 3600)} h ${Math.round((secondi % 3600) / 60)} min`
+      }
+
+      function riga(d) {
+        const li = el('li', d.gruppo)
+        li.append(el('div', 'nome', d.nome))
+        const scarica = d.percento !== undefined
+        if (scarica) {
+          const barra = el('progress')
+          barra.max = 100
+          barra.value = d.percento
+          barra.setAttribute('aria-label', `Avanzamento di ${d.nome}`)
+          li.append(barra)
+        }
+        const info = el('div', 'riga sotto')
+        info.append(el('span', 'stato', scarica ? `${d.percento}%` : d.stato))
+        const numeri = scarica
+          ? [
+              d.totale ? `${peso(d.fatti)} di ${peso(d.totale)}` : peso(d.fatti),
+              `${peso(d.velocita)}/s`,
+              d.restano && d.velocita ? tempo(d.restano) : '',
+            ]
+          : [d.sito, d.totale ? peso(d.totale) : '']
+        info.append(el('span', scarica ? 'numeri' : '', numeri.filter(Boolean).join(' · ')))
+        li.append(info)
+
+        if (d.dettaglio && d.dettaglio !== d.stato) {
+          const dettagli = el('details')
+          dettagli.open = aperti.has(d.id)
+          dettagli.ontoggle = () => (dettagli.open ? aperti.add(d.id) : aperti.delete(d.id))
+          dettagli.append(el('summary', '', "Dettagli dell'errore"), el('div', '', d.dettaglio))
+          li.append(dettagli)
+        }
+
+        const azioni = el('div', 'azioni')
+        const bottone = (testo, nome, classe, fai) => {
+          const b = el('button', classe, testo)
+          b.type = 'button'
+          b.dataset.chiave = nome + d.id
+          b.setAttribute('aria-label', `${testo} ${d.nome}`)
+          b.disabled = inCorso.has(d.id)
+          b.onclick = fai
+          azioni.append(b)
+        }
+        if (d.gruppo === 'errore') bottone('Riprova', 'riprova', '', () => agisci('riprova', d))
+        if (d.gruppo === 'attivo') bottone('Interrompi', 'rimuovi', 'pericolo', () => chiedi(d))
+        else bottone('Togli', 'rimuovi', '', () => agisci('rimuovi', d))
+        li.append(azioni)
+        return li
+      }
+
+      function disegna() {
+        const lista = stato.download
+        // Se non cambia niente i pulsanti restano, e con loro il focus.
+        const ora = JSON.stringify([stato, [...inCorso]])
+        if (ora === disegnato) return
+        disegnato = ora
+        const focus = document.activeElement?.dataset?.chiave
+
+        $('riepilogo').textContent = stato.velocita
+          ? `${peso(stato.velocita)}/s · ${peso(stato.spazio)} liberi`
+          : `${peso(stato.spazio)} liberi`
+        $('lista').replaceChildren(...lista.map(riga))
+        $('lista').hidden = !lista.length
+        $('vuoto').hidden = Boolean(lista.length)
+        $('pulisci').hidden = !lista.some((d) => d.gruppo === 'finito')
+        $('pausa').hidden = !lista.length && !stato.pausa
+        $('pausa').textContent = stato.pausa ? 'Riprendi' : 'Pausa'
+        $('pausa').className = stato.pausa ? 'principale' : ''
+
+        const c = stato.captcha
+        $('captcha').hidden = !c
+        if (c && String(c.id) !== $('captcha').dataset.id) {
+          $('captcha').dataset.id = c.id
+          $('risposta').value = ''
+          if (c.immagine) $('immagine').src = c.immagine
+          for (const id of ['immagine', 'risposta', 'invia']) $(id).hidden = !c.immagine
+          for (const id of ['altrove', 'risolvi']) $(id).hidden = Boolean(c.immagine)
+        }
+        if (focus) document.querySelector(`[data-chiave="${focus}"]`)?.focus()
+      }
+
+      async function chiama(url, corpo) {
+        const r = await fetch(url, {
+          redirect: 'manual',
+          ...(corpo && {
+            method: 'POST',
+            headers: { 'X-Scarica': '1', 'Content-Type': 'application/json' },
+            body: JSON.stringify(corpo),
+          }),
+        })
+        // Access rimanda al login quando la sessione è scaduta.
+        if (r.type === 'opaqueredirect') throw new Error('Sessione scaduta: ricarica la pagina.')
+        const dati = await r.json().catch(() => null)
+        if (!r.ok || !dati) throw new Error(dati?.errore || `Il server non risponde (${r.status}).`)
+        return dati
+      }
+
+      const spiega = (e) =>
+        e instanceof TypeError ? 'Pagina non raggiungibile: controlla la connessione.' : e.message
+
+      async function aggiorna() {
+        clearTimeout(timer)
+        try {
+          stato = await chiama('/api/stato')
+          if (erroreLettura) avvisa('')
+          erroreLettura = false
+          disegna()
+        } catch (e) {
+          erroreLettura = true
+          avvisa(spiega(e))
+        }
+        clearTimeout(timer)
+        const vivo =
+          stato?.captcha || stato?.download.some((d) => d.gruppo === 'attivo' || d.gruppo === 'attesa')
+        if (!document.hidden) timer = setTimeout(aggiorna, vivo ? 3000 : 10000)
+      }
+      document.addEventListener('visibilitychange', () =>
+        document.hidden ? clearTimeout(timer) : aggiorna(),
+      )
+
+      async function agisci(azione, d) {
+        inCorso.add(d.id)
+        disegna()
+        try {
+          await chiama(`/api/${azione}`, { id: d.id })
+          avvisa('')
+        } catch (e) {
+          avvisa(spiega(e))
+        }
+        inCorso.delete(d.id)
+        await aggiorna()
+      }
+
+      function chiedi(d) {
+        daRimuovere = d
+        $('quale').textContent = d.nome
+        $('conferma').showModal()
+      }
+      $('no').onclick = () => $('conferma').close()
+      $('si').onclick = () => {
+        $('conferma').close()
+        agisci('rimuovi', daRimuovere)
+      }
+
+      async function premi(bottone, url, corpo, fatto) {
+        bottone.disabled = true
+        try {
+          await chiama(url, corpo)
+          avvisa(fatto || '', Boolean(fatto))
+          await aggiorna()
+          return true
+        } catch (e) {
+          avvisa(spiega(e))
+          return false
+        } finally {
+          bottone.disabled = false
+        }
+      }
+
+      function altezza() {
+        $('testo').style.height = 'auto'
+        $('testo').style.height = `${$('testo').scrollHeight + 2}px`
+      }
+      $('testo').oninput = altezza
+
+      // Senza lettura degli appunti resta l'incolla del telefono.
+      $('incolla').hidden = !navigator.clipboard?.readText
+      if ($('incolla').hidden) $('scarica').parentElement.style.gridTemplateColumns = '1fr'
+      $('incolla').onclick = async () => {
+        try {
+          const testo = (await navigator.clipboard.readText()).trim()
+          if (!testo) return avvisa('Non hai copiato nessun testo.')
+          $('testo').value = [$('testo').value.trim(), testo].filter(Boolean).join('\n')
+          avvisa('')
+          altezza()
+        } catch {
+          $('testo').focus()
+        }
+      }
+
+      $('nuovo').onsubmit = async (e) => {
+        e.preventDefault()
+        $('testo').blur()
+        if (
+          await premi($('scarica'), '/api/aggiungi', { testo: $('testo').value }, 'Aggiunto, parte da solo.')
+        ) {
+          $('testo').value = ''
+          altezza()
+        }
+      }
+      $('captcha').onsubmit = (e) => {
+        e.preventDefault()
+        if (stato?.captcha)
+          premi($('invia'), '/api/captcha', { id: stato.captcha.id, testo: $('risposta').value })
+      }
+      $('pulisci').onclick = () => premi($('pulisci'), '/api/pulisci', {})
+      $('pausa').onclick = () => premi($('pausa'), '/api/pausa', { attiva: !stato.pausa })
+
+      // Da un Comando Rapido: /?link=… riempie il campo, a scaricare ci pensi tu.
+      const arrivato = new URLSearchParams(location.search).get('link')
+      if (arrivato) {
+        $('testo').value = arrivato
+        altezza()
+        history.replaceState(null, '', '/')
+      }
+      aggiorna()
+    </script>
+  </body>
+</html>

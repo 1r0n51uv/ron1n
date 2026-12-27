@@ -87,7 +87,7 @@ check "status: stack spenti" grep -q "postgres     spento" "$tmp/out"
 run up
 check "up: termina senza errori" true
 check "up: reti proxy e db create" sh -c "grep -q 'network create proxy' '$LOG' && grep -q 'network create db' '$LOG'"
-check "up: ordine di avvio" test "$(order up)" = "postgres torrent glances ron1nos monitoring updates proxy tunnel containers homeassistant ios jdownloader openlist zzz-libero "
+check "up: ordine di avvio" test "$(order up)" = "postgres torrent glances ron1nos monitoring updates proxy tunnel containers homeassistant ios openlist pyload zzz-libero "
 check "up: aspetta Postgres sano" grep -q "^postgres compose up .*--wait" "$LOG"
 check "up: niente template" sh -c "! grep -q '^_app-template' '$LOG'"
 check "up: stack senza regole né .env non avviato" grep -q "aaa-nuovo: manca .env" "$tmp/out"
@@ -103,8 +103,8 @@ check "up: stesso utente qBittorrent" test "$(envval ron1nos QBT_USERNAME)" = "$
 check "up: dominio di default" test "$(envval proxy DOMINIO)" = ron1n.space
 check "up: PUID dell'utente" test "$(envval torrent PUID)" = "$owner"
 check "up: cartella dei download creata" test -d "$tmp/downloads"
-check "up: JDownloader scarica nella cartella di qBittorrent" \
-  test "$(envval jdownloader DOWNLOADS_DIR)" = "$tmp/downloads"
+check "up: pyLoad scarica nella cartella di qBittorrent" \
+  test "$(envval pyload DOWNLOADS_DIR)" = "$tmp/downloads"
 check "up: OpenList vede la cartella di qBittorrent" \
   test "$(envval openlist DOWNLOADS_DIR)" = "$tmp/downloads"
 check "up: cartella delle build iOS creata" test -d "$tmp/ios/builds"

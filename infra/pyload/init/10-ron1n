@@ -1,0 +1,44 @@
+#!/bin/bash
+# L'immagine esegue con bash tutto quello che trova in questa cartella.
+if [ ! -f /config/data/pyload.db ]; then
+  # Una prova a vuoto crea il database.
+  LD_PRELOAD=/lib/libgcompat.so.0 s6-setuidgid abc \
+    pyload --userdir /config --storagedir /downloads --dry-run >/dev/null 2>&1
+fi
+s6-setuidgid abc python3 - <<'PY'
+import base64
+import hashlib
+import os
+import re
+import sqlite3
+import time
+from pathlib import Path
+
+from pyload.core.database.apikey_database import _hashed_key
+from pyload.core.database.user_database import _gensalt, _salted_password
+
+password = os.environ["PYLOAD_PASSWORD"]
+# Deve restare uguale a chiave() in app/server.py.
+segreto = base64.urlsafe_b64encode(hashlib.sha256(b"scarica:" + password.encode()).digest()).decode().rstrip("=")
+
+db = sqlite3.connect("/config/data/pyload.db")
+hash_ = _salted_password(password, _gensalt())
+if not db.execute("UPDATE users SET password=? WHERE name='pyload'", (hash_,)).rowcount:
+    db.execute("INSERT INTO users (name, password, role, permission) VALUES ('pyload', ?, 0, 0)", (hash_,))
+utente = db.execute("SELECT id FROM users WHERE name='pyload'").fetchone()[0]
+db.execute(
+    "INSERT OR REPLACE INTO apikeys (id, user_id, name, key_hash, created_at, expires_at, last_used)"
+    " VALUES (1000, ?, 'Pagina Scarica', ?, ?, 0, 0)",
+    (utente, _hashed_key(segreto), int(time.time() * 1000)),
+)
+db.commit()
+db.close()
+
+f = Path("/config/settings/pyload.cfg")
+testo = f.read_text()
+# Il debug riempie i log; i file vanno dritti nella cartella dei download.
+for voce, valore in {"debug_mode": "False", "folder_per_package": "False", "theme": "modern"}.items():
+    testo = re.sub(rf"(?m)^(\s.*\b{voce} : .* = ).*$", rf"\g<1>{valore}", testo)
+f.write_text(testo)
+print("ron1n: password, chiave e opzioni di pyLoad a posto")
+PY

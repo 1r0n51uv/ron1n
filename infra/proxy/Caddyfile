@@ -29,11 +29,17 @@ http://*.{$DOMINIO} {
 		reverse_proxy qbittorrent:8080
 	}
 
-	# Interfaccia di JDownloader (stack jdownloader). Non ha login: la
-	# protegge solo Cloudflare Access.
-	@jdownloader host jdownloader.{$DOMINIO}
-	handle @jdownloader {
-		reverse_proxy jdownloader:5800
+	# Pagina per scaricare dai link (stack pyload). Non ha login: la protegge
+	# solo Cloudflare Access.
+	@scarica host scarica.{$DOMINIO}
+	handle @scarica {
+		reverse_proxy scarica:8080
+	}
+
+	# Interfaccia completa di pyLoad (stack pyload).
+	@pyload host pyload.{$DOMINIO}
+	handle @pyload {
+		reverse_proxy pyload:8000
 	}
 
 	# OpenList, client web per server FTP e SFTP (stack openlist).
