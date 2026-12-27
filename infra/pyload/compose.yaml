@@ -30,11 +30,13 @@ services:
       TZ: ${TZ:-Europe/Rome}
       PYTHONDONTWRITEBYTECODE: "1"
       PYLOAD_URL: http://pyload:8000
+      ESTRAI_URL: http://estrai:8081
       PYLOAD_PASSWORD: ${PYLOAD_PASSWORD:?manca PYLOAD_PASSWORD in infra/pyload/.env}
     volumes:
       - ./app:/app:ro
     networks:
       - proxy
+      - interna
     read_only: true
     cap_drop: [ALL]
     security_opt:
@@ -46,9 +48,36 @@ services:
       timeout: 5s
       start_period: 5s
 
+  # Estrae gli archivi scaricati (INFRA-014). È l'unico, con pyLoad, a toccare i
+  # file; la sua rete non esce e ci arriva solo la pagina.
+  estrai:
+    # La stessa di pyLoad, che ha già 7z e unrar: si aggiornano insieme.
+    image: lscr.io/linuxserver/pyload-ng:develop-0348cbc7-ls38
+    restart: unless-stopped
+    init: true
+    entrypoint: ["/lsiopy/bin/python3", "-u", "/app/estrai.py"]
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      TZ: ${TZ:-Europe/Rome}
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./app:/app:ro
+      - ${DOWNLOADS_DIR:-/srv/downloads}:/downloads
+    networks:
+      - interna
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    # Gli archivi molto compressi vogliono più di 1 GB; la CPU la cede agli altri.
+    mem_limit: 2g
+    cpu_shares: 256
+
 volumes:
   config:
 
 networks:
+  interna:
+    internal: true
   proxy:
     external: true

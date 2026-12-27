@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Pagina "Scarica": incolla un link, lo scarica pyLoad (INFRA-013).
+"""Pagina "Scarica": incolla un link, lo scarica pyLoad (INFRA-013). Gli
+archivi li estrae estrai.py (INFRA-014).
 
 Solo libreria standard. Il browser non vede mai pyLoad né la sua chiave: qui
 passano solo l'elenco dei download e le azioni della pagina.
@@ -20,6 +21,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 PYLOAD = os.environ.get("PYLOAD_URL", "http://pyload:8000")
+ESTRAI = os.environ.get("ESTRAI_URL", "http://estrai:8081")
 PORTA = int(os.environ.get("PORTA", "8080"))
 PAGINA = Path(__file__).with_name("index.html")
 MAX_CORPO = 64 * 1024
@@ -94,6 +96,51 @@ def pyload(funzione, dati=None):
         raise ErrorePyload(f"pyLoad ha risposto con un errore ({e.code})") from e
     except (OSError, ValueError, http.client.HTTPException) as e:
         raise ErrorePyload("pyLoad non risponde, forse si sta avviando") from e
+
+
+def officina(percorso, dati=None):
+    """Chiama estrai.py. Restituisce (codice HTTP, risposta)."""
+    richiesta = urllib.request.Request(
+        ESTRAI + percorso, data=None if dati is None else json.dumps(dati).encode()
+    )
+    try:
+        with urllib.request.urlopen(richiesta, timeout=10) as r:
+            return r.status, json.load(r)
+    except urllib.error.HTTPError as e:
+        with e:
+            return e.code, json.load(e)
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        raise ErrorePyload("L'estrazione non risponde, forse si sta avviando") from e
+
+
+def con_archivi(voci):
+    """Aggiunge alle voci finite l'estrazione, e in fondo gli archivi della
+    cartella che non vengono da pyLoad e non sono ancora estratti."""
+    try:
+        codice, archivi = officina("/archivi")
+    except ErrorePyload:
+        return voci
+    if codice != 200:
+        return voci
+    for v in voci:
+        if v["gruppo"] == "finito" and v["nome"] in archivi:
+            v["archivio"] = archivi[v["nome"]]
+    noti = {v["nome"] for v in voci}
+    for nome, a in sorted(archivi.items()):
+        if nome not in noti and (a["lavoro"] or not a["estratto"]):
+            voci.append(
+                {
+                    "id": f"archivio:{nome}",
+                    "nome": nome,
+                    "sito": "",
+                    "gruppo": "finito",
+                    "stato": "Nella cartella",
+                    "totale": a["dimensione"],
+                    "fuori": True,
+                    "archivio": a,
+                }
+            )
+    return voci
 
 
 def spiega(errore):
@@ -187,7 +234,7 @@ class Stato:
             "velocita": server["speed"],
             "spazio": self.spazio,
             "captcha": leggi_captcha() if server["captcha"] else None,
-            "download": voci,
+            "download": con_archivi(voci),
         }
 
 
@@ -248,6 +295,16 @@ def captcha(corpo):
     return 200, None
 
 
+def estrai(corpo):
+    codice, risposta = officina("/estrai", {"nome": corpo.get("nome"), "password": corpo.get("password")})
+    return codice, risposta.get("errore")
+
+
+def annulla(corpo):
+    codice, risposta = officina("/annulla", {"nome": corpo.get("nome")})
+    return codice, risposta.get("errore")
+
+
 AZIONI = {
     "/api/aggiungi": aggiungi,
     "/api/riprova": riprova,
@@ -255,6 +312,8 @@ AZIONI = {
     "/api/pulisci": pulisci,
     "/api/pausa": pausa,
     "/api/captcha": captcha,
+    "/api/estrai": estrai,
+    "/api/annulla": annulla,
 }
 
 
