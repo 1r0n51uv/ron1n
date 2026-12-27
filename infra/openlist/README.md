@@ -14,7 +14,7 @@ background: la pagina si può chiudere. Specifica: INFRA-012 in
 3. In Gestisci › Archivi aggiungi la cartella dei download: driver `Local`,
    percorso di mount `/Download`, cartella radice `/downloads`. Ci sono sia i
    file di [`torrent`](../torrent/README.md) sia quelli di
-   [`jdownloader`](../jdownloader/README.md).
+   [`pyload`](../pyload/README.md).
 
 ## Collegare un server FTP
 

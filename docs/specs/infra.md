@@ -185,7 +185,7 @@ Accettazione:
 
 ### INFRA-011 · JDownloader
 
-Stato: in corso · Richiesta del proprietario il 2026-12-27
+Stato: tolto il 2026-12-27, sostituito da INFRA-013
 
 JDownloader scarica dai siti di file hosting, comandato dal browser.
 
@@ -202,7 +202,7 @@ Accettazione:
 Stato: in corso · Richiesta del proprietario il 2026-12-27
 
 Dal browser, anche dal telefono, si mandano i file scaricati da qBittorrent e
-JDownloader a server FTP esterni, e viceversa. Lo fa OpenList.
+pyLoad a server FTP esterni, e viceversa. Lo fa OpenList.
 
 Accettazione:
 
@@ -213,6 +213,28 @@ Accettazione:
       degli stack.
 - [ ] La password di accesso sta nel vault e non compare nei log.
 - [ ] Versione fissa; i dati stanno in un volume e restano dopo `down`.
+
+### INFRA-013 · Scaricare da un link
+
+Stato: in corso · Richiesta del proprietario il 2026-12-27
+
+Dal telefono si incolla un link e il server lo scarica. Prende il posto di
+JDownloader, la cui finestra da telefono è scomoda.
+
+Accettazione:
+
+- [ ] `scarica.ron1n.space`, dietro Cloudflare Access, è pensata prima per il
+      telefono: si usa con una mano, senza zoom né scorrimento laterale.
+- [ ] Incollati uno o più link, il download parte senza altre conferme.
+- [ ] Di ogni download si vedono avanzamento, velocità e tempo che resta; se non
+      riesce, il motivo in italiano e il messaggio originale.
+- [ ] Si riprova, si toglie, si mette tutto in pausa e si puliscono i completati.
+- [ ] Un altro sito non può far partire download né azioni.
+- [ ] Un captcha con un testo da leggere si risolve nella pagina.
+- [ ] La chiave di pyLoad non arriva al browser; la password sta nel vault e
+      quella predefinita non funziona.
+- [ ] I file finiscono nella cartella dei download di qBittorrent, di proprietà
+      dell'utente degli stack.
 
 ## Note
 

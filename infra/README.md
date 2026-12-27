@@ -13,9 +13,9 @@ Uno stack Docker Compose per cartella. Sul server il repo è clonato in
 | `glances`       | Glances, risorse del server per il modulo Server di ron1nOS ([README](glances/README.md))                |
 | `containers`    | Pagina per accendere, spegnere e riavviare i container ([README](containers/README.md))                  |
 | `homeassistant` | Home Assistant, dispositivi di casa per il tablet all'ingresso ([README](homeassistant/README.md))       |
-| `jdownloader`   | JDownloader, download dai siti di file hosting ([README](jdownloader/README.md))                         |
 | `openlist`      | OpenList, client web per server FTP e SFTP ([README](openlist/README.md))                                |
 | `postgres`      | Postgres condiviso dalle app ([README](postgres/README.md))                                              |
+| `pyload`        | Pagina per scaricare dai link, con pyLoad dietro ([README](pyload/README.md))                            |
 | `ron1nos`       | Dashboard ron1nOS su `home.ron1n.space` ([README](ron1nos/README.md))                                    |
 | `ios`           | Build delle app iOS con xtool e pagina `ios.ron1n.space` ([README](ios/README.md))                       |
 | `vault`         | Vaultwarden, credenziali dei servizi e password personali, solo su Tailscale ([README](vault/README.md)) |

@@ -1,0 +1,54 @@
+# pyLoad scarica dai link; la pagina "Scarica" lo comanda dal telefono
+# (INFRA-013). Tutti e due passano solo da Caddy, sulla rete proxy.
+name: pyload
+
+services:
+  pyload:
+    # linuxserver pubblica pyLoad dal ramo di sviluppo: qui la build è fissa.
+    image: lscr.io/linuxserver/pyload-ng:develop-0348cbc7-ls38
+    restart: unless-stopped
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Europe/Rome}
+      PYLOAD_PASSWORD: ${PYLOAD_PASSWORD:?manca PYLOAD_PASSWORD in infra/pyload/.env}
+    volumes:
+      - config:/config
+      - ${DOWNLOADS_DIR:-/srv/downloads}:/downloads
+      # Eseguiti prima di pyLoad: password, chiave per la pagina e opzioni.
+      - ./init:/custom-cont-init.d:ro
+    networks:
+      - proxy
+
+  scarica:
+    image: python:3.14-alpine
+    restart: unless-stopped
+    init: true
+    command: ["python", "-u", "/app/server.py"]
+    user: "65534:65534"
+    environment:
+      TZ: ${TZ:-Europe/Rome}
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYLOAD_URL: http://pyload:8000
+      PYLOAD_PASSWORD: ${PYLOAD_PASSWORD:?manca PYLOAD_PASSWORD in infra/pyload/.env}
+    volumes:
+      - ./app:/app:ro
+    networks:
+      - proxy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 96m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/salute"]
+      interval: 60s
+      timeout: 5s
+      start_period: 5s
+
+volumes:
+  config:
+
+networks:
+  proxy:
+    external: true
