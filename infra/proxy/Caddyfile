@@ -29,6 +29,13 @@ http://*.{$DOMINIO} {
 		reverse_proxy qbittorrent:8080
 	}
 
+	# Interfaccia di JDownloader (stack jdownloader). Non ha login: la
+	# protegge solo Cloudflare Access.
+	@jdownloader host jdownloader.{$DOMINIO}
+	handle @jdownloader {
+		reverse_proxy jdownloader:5800
+	}
+
 	# Interfaccia web di Glances (stack glances, rete dell'host).
 	@glances host glances.{$DOMINIO}
 	handle @glances {

@@ -183,6 +183,20 @@ Accettazione:
 - [ ] Versione fissa; i dati stanno in un volume e restano dopo `down`.
 - [ ] Nessuna password dei dispositivi nel repo o nei `.env`.
 
+### INFRA-011 · JDownloader
+
+Stato: in corso · Richiesta del proprietario il 2026-12-27
+
+JDownloader scarica dai siti di file hosting, comandato dal browser.
+
+Accettazione:
+
+- [ ] Si usa da `jdownloader.ron1n.space`, dietro Cloudflare Access.
+- [ ] Nessuna porta sull'host.
+- [ ] I file finiscono nella cartella dei download di qBittorrent, di proprietà
+      dell'utente degli stack.
+- [ ] Versione fissa; i dati stanno in un volume e restano dopo `down`.
+
 ## Note
 
 - Niente backup, per scelta del 2026-10-22: lo spegnimento non salva nulla. Fa

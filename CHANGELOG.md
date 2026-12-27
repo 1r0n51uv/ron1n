@@ -4,6 +4,10 @@ Cosa cambia nel hub ron1n (documentazione, `infra/`, script del server), il
 giorno più recente in alto. Ogni PR aggiunge la sua riga in cima, sotto il
 giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
+## 2026-12-27
+
+- Nuovo stack `jdownloader`: JDownloader 2 su `jdownloader.ron1n.space`, scarica nella cartella di qBittorrent (INFRA-011) ([#93](https://github.com/1r0n51uv/ron1n/pull/93))
+
 ## 2026-12-23
 
 - Server Matter accanto a Home Assistant, per le luci che non hanno un controllo locale proprio (INFRA-010) ([#91](https://github.com/1r0n51uv/ron1n/pull/91))
