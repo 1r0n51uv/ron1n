@@ -6,7 +6,7 @@ giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
 ## 2026-12-28
 
-- La pagina Scarica non salta più da sola all'ultimo pulsante toccato durante gli aggiornamenti
+- La pagina Scarica non salta più da sola all'ultimo pulsante toccato durante gli aggiornamenti ([#99](https://github.com/1r0n51uv/ron1n/pull/99))
 - La pagina Scarica elimina i file dal server, con conferma (INFRA-016) ([#98](https://github.com/1r0n51uv/ron1n/pull/98))
 
 ## 2026-12-27
