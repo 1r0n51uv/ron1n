@@ -771,7 +771,7 @@
           for (const id of ['immagine', 'risposta', 'invia']) $(id).hidden = !c.immagine
           for (const id of ['altrove', 'risolvi']) $(id).hidden = Boolean(c.immagine)
         }
-        if (focus) document.querySelector(`[data-chiave="${focus}"]`)?.focus()
+        if (focus) document.querySelector(`[data-chiave="${focus}"]`)?.focus({ preventScroll: true })
       }
 
       async function chiama(url, corpo) {
