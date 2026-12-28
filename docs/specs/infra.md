@@ -173,8 +173,8 @@ all'ingresso (repo `ron1n-home`).
 Accettazione:
 
 - [ ] Si configura da `casa.ron1n.space`, dietro Cloudflare Access.
-- [ ] Sulla rete di casa la porta 8123 è aperta solo a `TABLET_IP`; senza, a
-      nessuno. Un indirizzo cambiato non lascia aperto quello di prima.
+- [ ] Sulla rete di casa la porta 8123 è aperta solo a `TABLET_IP` e a
+      `CONSOLE_IP` (INFRA-017); senza, a nessuno. Un indirizzo cambiato non lascia aperto quello di prima.
 - [ ] Dalla rete di casa entrano solo le porte con cui i dispositivi Govee,
       Tuya e Roborock rispondono e si annunciano.
 - [ ] Il tablet lo raggiunge anche con internet spento.
@@ -291,6 +291,21 @@ Accettazione:
       se lo si sceglie.
 - [ ] Non si elimina quello che si sta estraendo, né niente fuori dalla cartella dei
       download.
+
+### INFRA-017 · Giochi del PC
+
+Stato: in corso · Richiesta del proprietario il 2026-12-28
+
+Il pannello di casa mostra i giochi del PC e le ore giocate, che manda c0n50le.
+
+Accettazione:
+
+- [ ] Il sensore `sensor.console_pc` ha stato, minuti totali e gli ultimi 5 giochi
+      con minuti, ultima partita e copertina.
+- [ ] Dopo 3 minuti senza notizie il PC risulta spento.
+- [ ] A PC spento, e dopo un riavvio di Home Assistant, giochi e ore restano.
+- [ ] Il webhook risponde solo dalla rete locale, e il firewall apre la porta solo a
+      `CONSOLE_IP`. Il suo indirizzo segreto non sta nel repo.
 
 ## Note
 

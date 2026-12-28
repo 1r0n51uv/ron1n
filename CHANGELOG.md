@@ -7,6 +7,7 @@ giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 ## 2026-12-28
 
 - Il vault porta a ron1nOS il token di Home Assistant, di un utente non amministratore, per la casa nell'app iOS (INFRA-007) ([#101](https://github.com/1r0n51uv/ron1n/pull/101))
+- I giochi del PC e le ore giocate arrivano a Home Assistant da c0n50le, per il pannello di casa (INFRA-017)
 - La pagina Scarica non salta più da sola all'ultimo pulsante toccato durante gli aggiornamenti ([#99](https://github.com/1r0n51uv/ron1n/pull/99))
 - La pagina Scarica elimina i file dal server, con conferma (INFRA-016) ([#98](https://github.com/1r0n51uv/ron1n/pull/98))
 
