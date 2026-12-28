@@ -226,6 +226,19 @@
     ]
   },
   {
+    "id": "casa-ron1nos",
+    "categoria": "Casa",
+    "nome": "Casa · Token Home Assistant per ron1nOS",
+    "applica": true,
+    "note": "Utente ron1nOS di Home Assistant, non amministratore. Si revoca dal suo profilo › Sicurezza.",
+    "destinazioni": [
+      {
+        "file": "infra/ron1nos/.env",
+        "chiave": "HASS_TOKEN"
+      }
+    ]
+  },
+  {
     "id": "github-ios",
     "categoria": "Server",
     "nome": "Server · Token GitHub build iOS",
