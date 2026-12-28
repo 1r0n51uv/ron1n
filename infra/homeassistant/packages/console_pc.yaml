@@ -1,0 +1,40 @@
+# I giochi del PC sul pannello di casa (INFRA-017). c0n50le manda ogni minuto, e
+# a ogni avvio o chiusura di un gioco, stato e ore giocate a un webhook. Il suo
+# indirizzo è segreto e sta in secrets.yaml, come `console_pc_webhook`.
+#
+# A PC spento restano giochi, ore e copertine: cambia solo lo stato. Il sensore
+# li riprende anche dopo un riavvio di Home Assistant.
+template:
+  - triggers:
+      - trigger: webhook
+        id: arrivo
+        webhook_id: !secret console_pc_webhook
+        allowed_methods: [POST]
+        local_only: true
+      # Spento di colpo o sospeso, il PC non saluta: dopo 3 minuti è spento.
+      - trigger: time_pattern
+        id: controllo
+        minutes: "/1"
+    conditions:
+      - condition: template
+        value_template: >-
+          {% if trigger.id == 'arrivo' %}
+            {{ trigger.json is mapping and trigger.json.stato in ['in_gioco', 'aperta', 'spenta']
+               and trigger.json.giochi is list }}
+          {% else %}
+            {{ states('sensor.console_pc') in ['in_gioco', 'aperta']
+               and now().timestamp() - (state_attr('sensor.console_pc', 'visto') | float(0)) > 180 }}
+          {% endif %}
+    sensor:
+      - name: Console PC
+        unique_id: console_pc
+        icon: mdi:controller
+        state: "{{ trigger.json.stato if trigger.id == 'arrivo' else 'spenta' }}"
+        attributes:
+          visto: "{{ now().timestamp() | int if trigger.id == 'arrivo' else state_attr('sensor.console_pc', 'visto') }}"
+          minuti_totali: >-
+            {{ trigger.json.minutiTotali | int(0) if trigger.id == 'arrivo'
+               else state_attr('sensor.console_pc', 'minuti_totali') }}
+          giochi: >-
+            {{ trigger.json.giochi[:5] if trigger.id == 'arrivo'
+               else state_attr('sensor.console_pc', 'giochi') }}

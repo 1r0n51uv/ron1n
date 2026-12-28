@@ -114,7 +114,7 @@ FAKE
 chmod +x "$finti/ip" "$finti/ufw"
 
 firewall_casa() {
-  echo "TABLET_IP=$1" >"$tmp/casa/infra/homeassistant/.env"
+  printf 'TABLET_IP=%s\nCONSOLE_IP=%s\n' "$1" "${2-}" >"$tmp/casa/infra/homeassistant/.env"
   # shellcheck disable=SC2016 # gira nella shell figlia
   env -i REGOLE="$regole" FINTI="$finti" RON1N_BOOTSTRAP_LIB=1 RON1N_DIR="$tmp/casa" PATH="$PATH" sh -c '
     . "$0"
@@ -140,6 +140,12 @@ firewall_casa 192.0.2.30
 expect_casa "Home Assistant: indirizzo cambiato, il vecchio si chiude" "192.0.2.30 "
 firewall_casa ""
 expect_casa "Home Assistant: TABLET_IP tolto, si richiude" ""
+firewall_casa 192.0.2.20 192.0.2.40
+expect_casa "Home Assistant: aperto anche al PC dei giochi" "192.0.2.20 192.0.2.40 "
+firewall_casa 192.0.2.20 192.0.2.50
+expect_casa "Home Assistant: PC cambiato, il tablet resta" "192.0.2.20 192.0.2.50 "
+firewall_casa 192.0.2.20
+expect_casa "Home Assistant: CONSOLE_IP tolto, resta il tablet" "192.0.2.20 "
 if grep -q 'from 192.0.2.0/24 to any port 4002,6666,6667,7000,58866 # dispositivi' "$regole"; then
   ok "Home Assistant: porte dei dispositivi solo dalla rete di casa"
 else

@@ -392,7 +392,7 @@ setup_ssh() {
 }
 
 # Regole per Home Assistant (INFRA-010), che sta sulla rete dell'host: la sua
-# porta si apre ai container e al tablet, quelle con cui i dispositivi
+# porta si apre ai container, al tablet e al PC dei giochi, quelle con cui i dispositivi
 # rispondono e si annunciano a tutta la rete di casa.
 firewall_casa() {
   ufw allow proto tcp from 172.16.0.0/12 to 172.17.0.1 port 8123 comment homeassistant >/dev/null
@@ -403,19 +403,26 @@ firewall_casa() {
       comment "dispositivi di casa" >/dev/null
   fi
 
+  apri_casa tablet TABLET_IP
+  apri_casa console CONSOLE_IP
+}
+
+# Apre Home Assistant a un solo indirizzo della rete di casa: $1 è il nome della
+# regola, $2 la variabile in infra/homeassistant/.env.
+apri_casa() {
   # Un indirizzo cambiato non deve lasciare aperto quello di prima.
-  while n=$(ufw status numbered | sed -n 's/^\[ *\([0-9]*\)\].*# tablet$/\1/p' | head -n 1) && [ -n "$n" ]; do
+  while n=$(ufw status numbered | sed -n "s/^\[ *\([0-9]*\)\].*# $1\$/\1/p" | head -n 1) && [ -n "$n" ]; do
     ufw --force delete "$n" >/dev/null
   done
-  tablet=
+  indirizzo=
   if [ -f "$RON1N_DIR/infra/homeassistant/.env" ]; then
-    tablet=$(env_get "$RON1N_DIR/infra/homeassistant/.env" TABLET_IP)
+    indirizzo=$(env_get "$RON1N_DIR/infra/homeassistant/.env" "$2")
   fi
-  if [ -n "$tablet" ]; then
-    ufw allow in on "$ext_if" proto tcp from "$tablet" to any port 8123 comment tablet >/dev/null
-    info "Home Assistant aperto al tablet $tablet"
+  if [ -n "$indirizzo" ]; then
+    ufw allow in on "$ext_if" proto tcp from "$indirizzo" to any port 8123 comment "$1" >/dev/null
+    info "Home Assistant aperto a $1 ($indirizzo)"
   else
-    info "Home Assistant chiuso sulla rete di casa: manca TABLET_IP in infra/homeassistant/.env"
+    info "Home Assistant chiuso a $1: manca $2 in infra/homeassistant/.env"
   fi
 }
 
