@@ -227,8 +227,8 @@
   },
   {
     "id": "casa-ron1nos",
-    "categoria": "Casa",
-    "nome": "Casa · Token Home Assistant per ron1nOS",
+    "categoria": "ron1nOS",
+    "nome": "ron1nOS · Token Home Assistant",
     "applica": true,
     "note": "Utente ron1nOS di Home Assistant, non amministratore. Si revoca dal suo profilo › Sicurezza.",
     "destinazioni": [
