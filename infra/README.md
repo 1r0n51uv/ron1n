@@ -10,6 +10,7 @@ Uno stack Docker Compose per cartella. Sul server il repo è clonato in
 | `monitoring`    | Uptime Kuma                                                                                              |
 | `updates`       | Watchtower, aggiorna solo i container con l'etichetta di opt-in                                          |
 | `torrent`       | qBittorrent, client torrent usato dal modulo Download di ron1nOS ([README](torrent/README.md))           |
+| `metadata`      | Addon per Nuvio che unisce i cataloghi degli altri ([README](metadata/README.md))                        |
 | `glances`       | Glances, risorse del server per il modulo Server di ron1nOS ([README](glances/README.md))                |
 | `containers`    | Pagina per accendere, spegnere e riavviare i container ([README](containers/README.md))                  |
 | `homeassistant` | Home Assistant, dispositivi di casa per il tablet all'ingresso ([README](homeassistant/README.md))       |

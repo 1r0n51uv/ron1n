@@ -70,6 +70,14 @@ http://*.{$DOMINIO} {
 		reverse_proxy ios-builds:80
 	}
 
+	# Addon per Nuvio che unisce i cataloghi (stack metadata). La paginetta non
+	# ha login: la protegge Cloudflare Access, tranne il percorso /a/
+	# dell'addon, che ha un segreto nell'indirizzo (INFRA-018).
+	@metadata host metadata.{$DOMINIO}
+	handle @metadata {
+		reverse_proxy metadata:8080
+	}
+
 	# Dashboard di Hermes del dojo (repo ron1n-dojo, room lab), anche per
 	# un'app iOS che si collega alla dashboard. Ha il suo login.
 	@hermes host hermes.{$DOMINIO}

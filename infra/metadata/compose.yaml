@@ -1,0 +1,32 @@
+# ron1n Metadata: un addon per Nuvio che unisce i cataloghi degli altri
+# (INFRA-018). La paginetta sta su metadata.ron1n.space dietro Cloudflare
+# Access; il percorso /a/ è pubblico, con un segreto nell'indirizzo.
+name: metadata
+
+services:
+  metadata:
+    image: ghcr.io/1r0n51uv/ron1n-metadata:main # rollback: :sha-<commit>
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      TZ: Europe/Rome
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+    # Scelte della paginetta e collegamento a Nuvio.
+    volumes:
+      - data:/data
+    networks:
+      - proxy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+
+volumes:
+  data:
+
+networks:
+  proxy:
+    external: true
