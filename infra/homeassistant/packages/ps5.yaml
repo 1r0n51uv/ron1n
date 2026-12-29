@@ -1,0 +1,37 @@
+# La copertina del gioco in corso sulla PS5, per il pannello di casa (INFRA-020).
+# ps5-homeassistant dice solo titolo e codice: l'immagine si copia dalla console,
+# via FTP e in sola lettura, in /config/www/ps5. L'indirizzo lo dà la console.
+shell_command:
+  # Senza shell: con un modello Home Assistant esegue curl direttamente.
+  ps5_copertina: >-
+    curl --fail --silent --show-error --max-time 10 --retry 2 --retry-delay 5 --retry-all-errors --max-filesize 5000000 --create-dirs --remove-on-error
+    --output /config/www/ps5/{{ codice }}.png
+    ftp://{{ states('sensor.ps5_ip_address') }}:2121/user/appmeta/{{ codice }}/icon0.png
+
+template:
+  - triggers:
+      - trigger: state
+        entity_id: sensor.ps5_game_title_id
+      - trigger: homeassistant
+        event: start
+    # Il codice finisce in un percorso: passa solo se ha la forma giusta.
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ states('sensor.ps5_game_title_id') is match('^[A-Z]{4}[0-9]{5}$')
+             and states('sensor.ps5_ip_address') is match('^[0-9]{1,3}(\\.[0-9]{1,3}){3}$') }}
+    actions:
+      - variables:
+          codice: "{{ states('sensor.ps5_game_title_id') }}"
+      - action: shell_command.ps5_copertina
+        data:
+          codice: "{{ codice }}"
+        response_variable: copia
+        continue_on_error: true
+    sensor:
+      - name: PS5 copertina
+        unique_id: ps5_copertina
+        icon: mdi:image
+        state: "{{ codice }}"
+        attributes:
+          immagine: "{{ '/local/ps5/' ~ codice ~ '.png' if copia is defined and copia.returncode == 0 else '' }}"

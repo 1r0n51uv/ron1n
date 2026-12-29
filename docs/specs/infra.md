@@ -353,6 +353,8 @@ Accettazione:
 - [ ] L'utente della console scrive solo i suoi valori e legge solo i suoi comandi.
 - [ ] Le password le genera `infra.sh` e non stanno nel repo.
 - [ ] I valori conservati restano dopo un riavvio del broker.
+- [ ] `sensor.ps5_copertina` dà la copertina del gioco in corso, copiata dalla
+      console; se la copia non riesce resta vuota.
 
 ## Note
 
