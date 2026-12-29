@@ -78,6 +78,20 @@ c'è nel player, e il pannello lo mostra, lo comanda e fa ripartire un titolo
 Per far partire un titolo a TV spenta serve anche `script.accendi_tv`, che la
 sveglia e finisce quando è accesa.
 
+## Copertina del gioco sulla PS5
+
+La PS5 dice a Home Assistant che gioco è in corso (stack `mqtt`), ma non ne
+manda la copertina. `packages/ps5.yaml` la copia dalla console via FTP, in sola
+lettura, e il pannello di casa la mostra (INFRA-020).
+
+1. Crea la cartella `/config/www`, se non c'è.
+2. Copia `packages/ps5.yaml` in `/config/packages/`, come per i giochi del PC.
+3. Riavvia Home Assistant: compare `sensor.ps5_copertina`.
+
+Serve il server FTP acceso sulla PS5, sulla porta 2121. Se è spento, il gioco si
+vede lo stesso, senza copertina. Le immagini stanno in `/config/www/ps5`, che
+Home Assistant serve a chiunque arrivi al suo indirizzo, senza accesso.
+
 ## Dati e aggiornamenti
 
 Configurazione, utenti e storico stanno nel volume `homeassistant_config`, le

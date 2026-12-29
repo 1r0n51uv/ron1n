@@ -6,6 +6,7 @@ giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
 ## 2026-12-29
 
+- La copertina del gioco in corso sulla PS5 arriva a Home Assistant, per il pannello di casa (INFRA-020) ([#106](https://github.com/1r0n51uv/ron1n/pull/106))
 - README di `mqtt`: l'icona da copiare sulla PS5, senza la quale il collegamento cade, e il firmware 14.42 (INFRA-020) ([#106](https://github.com/1r0n51uv/ron1n/pull/106))
 - Nuovo stack `mqtt`: un broker con cui la PS5 parla a Home Assistant, aperto in casa solo a lei (INFRA-020) ([#105](https://github.com/1r0n51uv/ron1n/pull/105))
 - Cosa va in onda sulla TV arriva a Home Assistant da ron1n tvOS, e il pannello di casa può far ripartire un titolo (INFRA-019) ([#104](https://github.com/1r0n51uv/ron1n/pull/104))
