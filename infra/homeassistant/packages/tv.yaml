@@ -1,0 +1,79 @@
+# Cosa va in onda sulla TV e l'avvio di un titolo dal pannello di casa
+# (INFRA-019). ron1n tvOS manda a un webhook quello che c'è nel player. Il suo
+# indirizzo è segreto e sta in secrets.yaml, come `tv_webhook`.
+template:
+  - triggers:
+      - trigger: webhook
+        id: arrivo
+        webhook_id: !secret tv_webhook
+        allowed_methods: [POST]
+        local_only: true
+      # Spenta di colpo, la TV non saluta. Finché il player è aperto manda ogni
+      # 30 secondi: dopo 90 senza notizie è ferma.
+      - trigger: time_pattern
+        id: controllo
+        seconds: "/30"
+    conditions:
+      - condition: template
+        value_template: >-
+          {% if trigger.id == 'arrivo' %}
+            {{ trigger.json is mapping and trigger.json.stato in ['riproduzione', 'pausa', 'ferma'] }}
+          {% else %}
+            {{ states('sensor.tv_in_onda') in ['riproduzione', 'pausa']
+               and now().timestamp() - (state_attr('sensor.tv_in_onda', 'visto') | float(0)) > 90 }}
+          {% endif %}
+    sensor:
+      - name: TV in onda
+        unique_id: tv_in_onda
+        icon: mdi:television-play
+        state: "{{ trigger.json.stato if trigger.id == 'arrivo' else 'ferma' }}"
+        attributes:
+          visto: "{{ now().timestamp() | int }}"
+          titolo: "{{ trigger.json.titolo | default('', true) | string | truncate(200) if trigger.id == 'arrivo' else '' }}"
+          sotto: "{{ trigger.json.sotto | default('', true) | string | truncate(100) if trigger.id == 'arrivo' else '' }}"
+          immagine: "{{ trigger.json.immagine | default('', true) | string if trigger.id == 'arrivo' else '' }}"
+          posizione: "{{ trigger.json.posizione | default(0, true) | int(0) if trigger.id == 'arrivo' else 0 }}"
+          durata: "{{ trigger.json.durata | default(0, true) | int(0) if trigger.id == 'arrivo' else 0 }}"
+          diretta: "{{ trigger.json.diretta | default(false) | bool(false) if trigger.id == 'arrivo' else false }}"
+
+script:
+  # Il titolo finisce in un comando ADB: passa solo un id IMDb.
+  tv_riproduci:
+    alias: Riproduci sulla TV
+    icon: mdi:television-play
+    mode: restart
+    fields:
+      tv:
+        name: TV
+        required: true
+        selector:
+          entity:
+            integration: androidtv
+            domain: media_player
+      titolo:
+        name: Id IMDb
+        required: true
+        example: tt0903747
+        selector:
+          text:
+    variables:
+      spenta: ["off", standby, unavailable, unknown]
+    sequence:
+      - if: "{{ not (titolo | default('') is match('^tt[0-9]{5,12}$') and tv | default('') is match('^media_player\\.[a-z0-9_]+$')) }}"
+        then:
+          - stop: Titolo o TV non validi
+            error: true
+      - if: "{{ states(tv) in spenta }}"
+        then:
+          # Lo script che la sveglia dalla rete finisce quando è accesa.
+          - action: script.accendi_tv
+            continue_on_error: true
+          - wait_template: "{{ states(tv) not in spenta }}"
+            timeout: "00:01:00"
+            continue_on_timeout: false
+          - delay: "00:00:05"
+      - action: androidtv.adb_command
+        target:
+          entity_id: "{{ tv }}"
+        data:
+          command: "am start -n it.ron1n.tvos/.home.HomeActivity --es riproduci {{ titolo }}"

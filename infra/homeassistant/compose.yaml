@@ -2,7 +2,7 @@
 # all'ingresso (repo ron1n-home). Sta sulla rete dell'host perché cerca i
 # dispositivi con messaggi broadcast e multicast, che dalla rete proxy non
 # arrivano. La porta 8123 è chiusa dal firewall, tranne che per il tablet, il
-# PC dei giochi e i container (INFRA-010, INFRA-017).
+# PC dei giochi, la TV e i container (INFRA-010, INFRA-017, INFRA-019).
 #
 # Accanto c'è il server Matter, per i dispositivi che parlano solo quello:
 # lo usa Home Assistant, dalla rete di casa non si raggiunge.
