@@ -192,6 +192,7 @@ make_envs() {
   env_create "$INFRA/proxy"
   env_create "$INFRA/tunnel"
   env_create "$INFRA/homeassistant"
+  env_create "$INFRA/mqtt" "MQTT_HA_PASSWORD=$(rand)" "MQTT_PS5_PASSWORD=$(rand)"
 
   if [ -f "$INFRA/ron1nos/compose.yaml" ] && [ ! -f "$INFRA/ron1nos/.env" ]; then
     if [ ! -f "$INFRA/postgres/.env" ] || [ ! -f "$INFRA/torrent/.env" ]; then

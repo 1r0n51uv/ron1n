@@ -98,7 +98,7 @@ expect_dip "nessuna voce" "$withdocker" "" "errore"
 # regole sta in un file, così si vede cosa resta dopo un cambio di indirizzo.
 regole=$tmp/regole
 finti=$tmp/finti
-mkdir -p "$finti" "$tmp/casa/infra/homeassistant"
+mkdir -p "$finti" "$tmp/casa/infra/homeassistant" "$tmp/casa/infra/mqtt"
 printf '#!/bin/sh\necho "192.0.2.0/24 src 192.0.2.10"\n' >"$finti/ip"
 cat >"$finti/ufw" <<'FAKE'
 #!/bin/sh
@@ -150,6 +150,15 @@ firewall_casa 192.0.2.20 "" 192.0.2.60
 expect_casa "Home Assistant: aperto anche alla TV" "192.0.2.20 192.0.2.60 "
 firewall_casa 192.0.2.20
 expect_casa "Home Assistant: TV_IP tolto, resta il tablet" "192.0.2.20 "
+# INFRA-020: il broker MQTT solo alla PS5, che non raggiunge Home Assistant.
+broker_a() { sed -n 's/^allow in on eth0 proto tcp from \([^ ]*\) to any port 1883 .*/\1/p' "$regole" | tr '\n' ' '; }
+for ip in 192.0.2.70 192.0.2.80 ""; do
+  echo "PS5_IP=$ip" >"$tmp/casa/infra/mqtt/.env"
+  firewall_casa 192.0.2.20
+  got=$(broker_a)
+  if [ "$got" = "${ip:+$ip }" ]; then ok "MQTT: aperto solo a '$ip'"; else ko "MQTT: atteso '$ip', avuto '$got'"; fi
+  expect_casa "MQTT: con PS5_IP '$ip' Home Assistant resta solo al tablet" "192.0.2.20 "
+done
 if grep -q 'from 192.0.2.0/24 to any port 4002,6666,6667,7000,58866 # dispositivi' "$regole"; then
   ok "Home Assistant: porte dei dispositivi solo dalla rete di casa"
 else

@@ -337,6 +337,23 @@ Accettazione:
 - [ ] Il webhook risponde solo dalla rete locale, e il firewall apre la porta solo a
       `TV_IP`. Il suo indirizzo segreto non sta nel repo.
 
+### INFRA-020 · PS5 in Home Assistant
+
+Stato: in corso · Richiesta del proprietario il 2026-12-29
+
+La PS5 manda a Home Assistant temperature, consumi, gioco e trofei con
+[ps5-homeassistant](https://github.com/Marice/ps5-homeassistant), e ne riceve
+notifiche e comandi. Passano da un broker MQTT sul server.
+
+Accettazione:
+
+- [ ] In Home Assistant compare da solo il dispositivo "PS5".
+- [ ] Il broker chiede sempre utente e password. Il firewall apre la porta solo a
+      `PS5_IP`; senza, a nessuno.
+- [ ] L'utente della console scrive solo i suoi valori e legge solo i suoi comandi.
+- [ ] Le password le genera `infra.sh` e non stanno nel repo.
+- [ ] I valori conservati restano dopo un riavvio del broker.
+
 ## Note
 
 - Niente backup, per scelta del 2026-10-22: lo spegnimento non salva nulla. Fa

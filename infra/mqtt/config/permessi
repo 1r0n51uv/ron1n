@@ -1,0 +1,11 @@
+user homeassistant
+topic readwrite #
+topic read $SYS/broker/version
+
+# La console scrive solo i suoi valori e la loro descrizione, e legge solo i
+# suoi comandi e quando Home Assistant riparte.
+user ps5
+topic write ps5/#
+topic read ps5/+/command/#
+topic write homeassistant/+/+/+/config
+topic read homeassistant/status

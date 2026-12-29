@@ -406,24 +406,28 @@ firewall_casa() {
   apri_casa tablet TABLET_IP
   apri_casa console CONSOLE_IP
   apri_casa tv TV_IP
+  apri_casa ps5 PS5_IP mqtt 1883
 }
 
-# Apre Home Assistant a un solo indirizzo della rete di casa: $1 è il nome della
-# regola, $2 la variabile in infra/homeassistant/.env.
+# Apre una porta a un solo indirizzo della rete di casa: $1 è il nome della
+# regola, $2 la variabile nel .env dello stack $3 (homeassistant), $4 la porta
+# (8123).
 apri_casa() {
+  stack=${3:-homeassistant}
+  porta=${4:-8123}
   # Un indirizzo cambiato non deve lasciare aperto quello di prima.
   while n=$(ufw status numbered | sed -n "s/^\[ *\([0-9]*\)\].*# $1\$/\1/p" | head -n 1) && [ -n "$n" ]; do
     ufw --force delete "$n" >/dev/null
   done
   indirizzo=
-  if [ -f "$RON1N_DIR/infra/homeassistant/.env" ]; then
-    indirizzo=$(env_get "$RON1N_DIR/infra/homeassistant/.env" "$2")
+  if [ -f "$RON1N_DIR/infra/$stack/.env" ]; then
+    indirizzo=$(env_get "$RON1N_DIR/infra/$stack/.env" "$2")
   fi
   if [ -n "$indirizzo" ]; then
-    ufw allow in on "$ext_if" proto tcp from "$indirizzo" to any port 8123 comment "$1" >/dev/null
-    info "Home Assistant aperto a $1 ($indirizzo)"
+    ufw allow in on "$ext_if" proto tcp from "$indirizzo" to any port "$porta" comment "$1" >/dev/null
+    info "$stack aperto a $1 ($indirizzo)"
   else
-    info "Home Assistant chiuso a $1: manca $2 in infra/homeassistant/.env"
+    info "$stack chiuso a $1: manca $2 in infra/$stack/.env"
   fi
 }
 
