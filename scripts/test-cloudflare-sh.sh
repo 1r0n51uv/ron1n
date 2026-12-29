@@ -124,6 +124,8 @@ check "primo giro: eccezione solo sulla cartella della source" \
   test "$(jq -r '.[1].domain' "$STATE/app.json")" = "ios.ron1n.space/store"
 check "primo giro: eccezione solo sui link di download" \
   test "$(jq -r '.[2].domain' "$STATE/app.json")" = "home.ron1n.space/api/v1/downloads/files/shared"
+check "primo giro: eccezione solo sul percorso dell'addon" \
+  test "$(jq -r '.[3].domain' "$STATE/app.json")" = "metadata.ron1n.space/a"
 check "primo giro: policy bypass per tutti" \
   test "$(jq -c '.[2] | [.decision, .include]' "$STATE/policy.json")" = '["bypass",[{"everyone":{}}]]'
 check "primo giro: l'eccezione usa la policy pubblica" \
@@ -140,7 +142,7 @@ run
 check "rilancio: nessuna creazione" test "$(calls POST)" = 0
 check "rilancio: un solo tunnel" test "$(jq length "$STATE/tunnel.json")" = 1
 check "rilancio: tre sole policy" test "$(jq length "$STATE/policy.json")" = 3
-check "rilancio: tre sole applicazioni" test "$(jq length "$STATE/app.json")" = 3
+check "rilancio: quattro sole applicazioni" test "$(jq length "$STATE/app.json")" = 4
 check "rilancio: secret invariato" test "$(jq -r .client_secret "$CF_HOME/ron1nos-ios.json")" = SEGRETO-1
 
 # Rotazione del secret.

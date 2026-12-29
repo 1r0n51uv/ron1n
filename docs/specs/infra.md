@@ -307,6 +307,20 @@ Accettazione:
 - [ ] Il webhook risponde solo dalla rete locale, e il firewall apre la porta solo a
       `CONSOLE_IP`. Il suo indirizzo segreto non sta nel repo.
 
+### INFRA-018 · Addon per Nuvio
+
+Stato: in corso · Richiesta del proprietario il 2026-12-29
+
+[ron1n Metadata](https://github.com/1r0n51uv/ron1n-metadata) unisce i cataloghi degli
+addon di Nuvio e lo leggono le app della TV, anche fuori casa.
+
+Accettazione:
+
+- [ ] La paginetta è su `metadata.DOMINIO`, dietro Cloudflare Access.
+- [ ] L'addon risponde senza login solo su `metadata.DOMINIO/a/<segreto>/`:
+      `scripts/cloudflare.sh` crea l'eccezione solo per `/a`.
+- [ ] Le scelte e il collegamento a Nuvio restano dopo un aggiornamento.
+
 ## Note
 
 - Niente backup, per scelta del 2026-10-22: lo spegnimento non salva nulla. Fa

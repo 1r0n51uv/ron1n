@@ -34,6 +34,8 @@ POLICY_PUBBLICA="ron1n · pubblico"
 # DL-013: i link di download firmati di ron1nOS si aprono senza login.
 APP_LINK="ron1n · Link download"
 PERCORSO_LINK="/api/v1/downloads/files/shared"
+# INFRA-018: l'addon per Nuvio, che le app della TV leggono senza login.
+APP_ADDON="ron1n · Addon"
 
 info() { printf '    %s\n' "$*"; }
 step() { printf '\033[1;31m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
@@ -223,6 +225,21 @@ corpo=$(jq -nc --arg n "$APP_LINK" --arg d "home.$DOMINIO$PERCORSO_LINK" --arg p
 link_id=$(api GET "$ACC/access/apps" | id_per_nome "$APP_LINK")
 if [ -n "$link_id" ]; then
   scrivi PUT "$ACC/access/apps/$link_id" "$corpo" >/dev/null
+  info "aggiornata"
+else
+  scrivi POST "$ACC/access/apps" "$corpo" >/dev/null
+  info "creata"
+fi
+
+# Solo `a/<segreto>`: senza il segreto l'addon risponde 404. La paginetta su
+# metadata.DOMINIO resta dietro Access.
+step "Access: eccezione per l'addon su metadata.$DOMINIO/a"
+corpo=$(jq -nc --arg n "$APP_ADDON" --arg d "metadata.$DOMINIO/a" --arg p "$p_pubblica" \
+  '{type: "self_hosted", name: $n, domain: $d, app_launcher_visible: false,
+    policies: [{id: $p, precedence: 1}]}')
+addon_id=$(api GET "$ACC/access/apps" | id_per_nome "$APP_ADDON")
+if [ -n "$addon_id" ]; then
+  scrivi PUT "$ACC/access/apps/$addon_id" "$corpo" >/dev/null
   info "aggiornata"
 else
   scrivi POST "$ACC/access/apps" "$corpo" >/dev/null

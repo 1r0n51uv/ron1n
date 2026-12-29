@@ -4,6 +4,10 @@ Cosa cambia nel hub ron1n (documentazione, `infra/`, script del server), il
 giorno più recente in alto. Ogni PR aggiunge la sua riga in cima, sotto il
 giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
+## 2026-12-29
+
+- Nuovo stack `metadata`: un addon per Nuvio che unisce i cataloghi degli altri, su `metadata.ron1n.space` (INFRA-018) ([#103](https://github.com/1r0n51uv/ron1n/pull/103))
+
 ## 2026-12-28
 
 - I giochi del PC e le ore giocate arrivano a Home Assistant da c0n50le, per il pannello di casa (INFRA-017) ([#100](https://github.com/1r0n51uv/ron1n/pull/100))
