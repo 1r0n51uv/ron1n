@@ -23,7 +23,7 @@ Contesto per le sessioni di Claude che lavorano su questo repo.
 - Siti e API solo via Cloudflare Tunnel, dietro Cloudflare Access; Tailscale
   resta solo per l'SSH. Uniche eccezioni: il tablet all'ingresso, il PC dei
   giochi e la TV vanno diretti a Home Assistant sulla rete di casa (INFRA-010,
-  INFRA-017, INFRA-019).
+  INFRA-017, INFRA-019), e la PS5 al suo broker MQTT (INFRA-020).
 - Flusso di sviluppo delle app (specifica → issue con label → PR con CI →
   immagine GHCR → Watchtower): `docs/flusso-sviluppo.md`. Il template per un
   nuovo repo app è in `templates/app/`.

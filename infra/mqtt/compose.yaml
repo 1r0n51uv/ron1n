@@ -1,0 +1,39 @@
+# Mosquitto: il broker MQTT con cui la PS5 parla a Home Assistant (INFRA-020).
+# Sta sulla rete dell'host perché Docker pubblica le porte scavalcando ufw:
+# così la 1883 è chiusa in casa, tranne che per PS5_IP. Home Assistant, anche
+# lui sull'host, lo raggiunge su 127.0.0.1.
+name: mqtt
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.1.4-alpine
+    restart: unless-stopped
+    network_mode: host
+    user: "1883:1883"
+    entrypoint: ["/bin/sh", "/etc/ron1n/avvio.sh"]
+    environment:
+      TZ: Europe/Rome
+      MQTT_HA_PASSWORD: ${MQTT_HA_PASSWORD:?manca MQTT_HA_PASSWORD in infra/mqtt/.env}
+      MQTT_PS5_PASSWORD: ${MQTT_PS5_PASSWORD:?manca MQTT_PS5_PASSWORD in infra/mqtt/.env}
+    volumes:
+      - ./config:/etc/ron1n:ro
+      - data:/mosquitto/data
+    # Gli hash delle password, rifatti a ogni avvio; /tmp serve a mosquitto_passwd.
+    tmpfs:
+      - /run/mosquitto:uid=1883,gid=1883,mode=0700
+      - /tmp:uid=1883,gid=1883,mode=0700
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mosquitto_sub -h 127.0.0.1 -u homeassistant -P "$$MQTT_HA_PASSWORD" -t '$$SYS/broker/version' -C 1 -W 3
+      interval: 60s
+      timeout: 5s
+      start_period: 5s
+
+volumes:
+  data:

@@ -14,6 +14,7 @@ Uno stack Docker Compose per cartella. Sul server il repo è clonato in
 | `glances`       | Glances, risorse del server per il modulo Server di ron1nOS ([README](glances/README.md))                |
 | `containers`    | Pagina per accendere, spegnere e riavviare i container ([README](containers/README.md))                  |
 | `homeassistant` | Home Assistant, dispositivi di casa per il tablet all'ingresso ([README](homeassistant/README.md))       |
+| `mqtt`          | Mosquitto, il broker con cui la PS5 parla a Home Assistant ([README](mqtt/README.md))                    |
 | `postgres`      | Postgres condiviso dalle app ([README](postgres/README.md))                                              |
 | `pyload`        | Pagina per scaricare, estrarre e inviare via FTP, con pyLoad ([README](pyload/README.md))                |
 | `ron1nos`       | Dashboard ron1nOS su `home.ron1n.space` ([README](ron1nos/README.md))                                    |
