@@ -25,6 +25,10 @@ Servono `ps5-exporter.elf` (i valori) e `ps5-homeassistant.elf` (li manda), dall
 pagine delle release di [Marice](https://github.com/Marice). `ps5-signal.elf` è
 facoltativo: aggiunge luce e suoni.
 
+Le versioni pubblicate fino al 9 dicembre 2026 non partono sul firmware 14.42: vanno
+ricompilate con un [SDK](https://github.com/ps5-payload-dev/sdk) dal 17 dicembre in
+poi.
+
 1. Crea via FTP `/data/ps5-homeassistant/config.json`:
 
    ```json
@@ -36,10 +40,20 @@ facoltativo: aggiunge luce e suoni.
    }
    ```
 
-2. Carica i payload in quest'ordine: `ps5-exporter`, `ps5-homeassistant`,
+2. Copia nella stessa cartella l'icona di Home Assistant, con il nome
+   `home-assistant.png`:
+
+   ```sh
+   curl -o home-assistant.png http://127.0.0.1:8123/static/icons/favicon-192x192.png
+   ```
+
+   Senza, la console prova a scaricarla dalla porta 8123, che per lei è chiusa:
+   resta ferma ad aspettare e il collegamento cade ogni 75 secondi circa.
+
+3. Carica i payload in quest'ordine: `ps5-exporter`, `ps5-homeassistant`,
    `ps5-signal`. Per averli a ogni avvio, mettili così nella lista
    dell'autoloader.
-3. Sulla TV compare "connected to Home Assistant", e in Home Assistant il
+4. Sulla TV compare "connected to Home Assistant", e in Home Assistant il
    dispositivo "PS5".
 
 [Signal Companion](https://github.com/Marice/ps5-signal-companion) fa gli stessi
@@ -55,7 +69,5 @@ passi da un'app sulla console.
   solo valori e dispositivi MQTT, non leggere il resto.
 - `ps5-exporter` apre sulla console la porta 9100, senza password e in sola
   lettura, a tutta la rete di casa.
-- Le notifiche sulla TV escono senza l'icona di Home Assistant: la console la
-  scaricherebbe dalla porta 8123, che per lei resta chiusa.
 - Per cambiare una password: `.env`, `./infra.sh up mqtt`, poi Home Assistant o
   la console.
