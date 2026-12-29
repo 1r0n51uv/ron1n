@@ -173,8 +173,8 @@ all'ingresso (repo `ron1n-home`).
 Accettazione:
 
 - [ ] Si configura da `casa.ron1n.space`, dietro Cloudflare Access.
-- [ ] Sulla rete di casa la porta 8123 è aperta solo a `TABLET_IP` e a
-      `CONSOLE_IP` (INFRA-017); senza, a nessuno. Un indirizzo cambiato non lascia aperto quello di prima.
+- [ ] Sulla rete di casa la porta 8123 è aperta solo a `TABLET_IP`, a
+      `CONSOLE_IP` (INFRA-017) e a `TV_IP` (INFRA-019); senza, a nessuno. Un indirizzo cambiato non lascia aperto quello di prima.
 - [ ] Dalla rete di casa entrano solo le porte con cui i dispositivi Govee,
       Tuya e Roborock rispondono e si annunciano.
 - [ ] Il tablet lo raggiunge anche con internet spento.
@@ -320,6 +320,22 @@ Accettazione:
 - [ ] L'addon risponde senza login solo su `metadata.DOMINIO/a/<segreto>/`:
       `scripts/cloudflare.sh` crea l'eccezione solo per `/a`.
 - [ ] Le scelte e il collegamento a Nuvio restano dopo un aggiornamento.
+
+### INFRA-019 · Cosa va in onda sulla TV
+
+Stato: in corso · Richiesta del proprietario il 2026-12-29
+
+Il pannello di casa mostra cosa si guarda in ron1n tvOS, lo comanda e fa ripartire
+un titolo lasciato a metà.
+
+Accettazione:
+
+- [ ] Il sensore `sensor.tv_in_onda` ha stato, titolo, immagine, posizione e durata.
+- [ ] Dopo 90 secondi senza notizie la TV risulta ferma.
+- [ ] `script.tv_riproduci` accende la TV se serve e apre il titolo in ron1n tvOS;
+      accetta solo un id IMDb.
+- [ ] Il webhook risponde solo dalla rete locale, e il firewall apre la porta solo a
+      `TV_IP`. Il suo indirizzo segreto non sta nel repo.
 
 ## Note
 

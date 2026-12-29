@@ -40,7 +40,7 @@ Matter per condividerlo. Fuori da Home Assistant OS questo server
   Caddy, e l'opzione "solo rete locale" degli utenti non vale: a quello pensa
   Access.
 
-Dopo aver cambiato `TABLET_IP` o `CONSOLE_IP` in `.env`, si riapplicano le regole:
+Dopo aver cambiato `TABLET_IP`, `CONSOLE_IP` o `TV_IP` in `.env`, si riapplicano le regole:
 
 ```sh
 sudo scripts/bootstrap.sh --only firewall
@@ -60,6 +60,23 @@ del PC e le ore giocate, e il pannello li mostra (INFRA-017). Dentro il volume
 4. Riavvia Home Assistant.
 5. In c0n50le, Sistema › Widget › Pannello di casa, scrivi
    `http://<IP del server>:8123/api/webhook/<valore>`.
+
+## Cosa va in onda sulla TV
+
+[ron1n tvOS](https://github.com/1r0n51uv/ron1n-tvOS) manda a Home Assistant cosa
+c'è nel player, e il pannello lo mostra, lo comanda e fa ripartire un titolo
+(INFRA-019). La TV va già collegata con l'integrazione Android Debug Bridge.
+
+1. Copia `packages/tv.yaml` in `/config/packages/`, come per i giochi del PC.
+2. Aggiungi a `/config/secrets.yaml` `tv_webhook`, con un valore casuale, per
+   esempio da `openssl rand -hex 32`.
+3. Scrivi l'indirizzo della TV in `TV_IP` e riapplica il firewall come sopra.
+4. Riavvia Home Assistant.
+5. Sulla TV, Impostazioni › Sistema › Pannello di casa, inquadra il codice e
+   incolla `http://<IP del server>:8123/api/webhook/<valore>`.
+
+Per far partire un titolo a TV spenta serve anche `script.accendi_tv`, che la
+sveglia e finisce quando è accesa.
 
 ## Dati e aggiornamenti
 

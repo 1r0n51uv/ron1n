@@ -392,7 +392,7 @@ setup_ssh() {
 }
 
 # Regole per Home Assistant (INFRA-010), che sta sulla rete dell'host: la sua
-# porta si apre ai container, al tablet e al PC dei giochi, quelle con cui i dispositivi
+# porta si apre ai container, al tablet, al PC dei giochi e alla TV, quelle con cui i dispositivi
 # rispondono e si annunciano a tutta la rete di casa.
 firewall_casa() {
   ufw allow proto tcp from 172.16.0.0/12 to 172.17.0.1 port 8123 comment homeassistant >/dev/null
@@ -405,6 +405,7 @@ firewall_casa() {
 
   apri_casa tablet TABLET_IP
   apri_casa console CONSOLE_IP
+  apri_casa tv TV_IP
 }
 
 # Apre Home Assistant a un solo indirizzo della rete di casa: $1 è il nome della

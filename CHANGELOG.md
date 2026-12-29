@@ -6,6 +6,7 @@ giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
 ## 2026-12-29
 
+- Cosa va in onda sulla TV arriva a Home Assistant da ron1n tvOS, e il pannello di casa può far ripartire un titolo (INFRA-019) ([#PR](https://github.com/1r0n51uv/ron1n/pull/PR))
 - Nuovo stack `metadata`: un addon per Nuvio che unisce i cataloghi degli altri, su `metadata.ron1n.space` (INFRA-018) ([#103](https://github.com/1r0n51uv/ron1n/pull/103))
 
 ## 2026-12-28
