@@ -382,7 +382,7 @@ Accettazione:
 
 - [ ] `sensor.rifiuti` dà i tipi da esporre per i prossimi 14 giorni.
 - [ ] Il mercoledì segue la settimana del mese: vetro il primo e il terzo, lattine
-      il secondo e il quarto, niente il quinto.
+      il secondo e il quarto; il quinto vale come il primo, vetro.
 - [ ] Il calendario si cambia in un file solo, senza aggiornare l'app.
 
 ## Note

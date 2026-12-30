@@ -19,8 +19,8 @@ template:
               5: ['indifferenziato'],
               7: ['umido'],
             } %}
-            {# Il mercoledì dipende da quale è nel mese; il quinto non ha raccolta. #}
-            {% set mercoledi = {1: ['vetro'], 2: ['lattine'], 3: ['vetro'], 4: ['lattine']} %}
+            {# Il mercoledì dipende da quale è nel mese; il quinto vale come il primo. #}
+            {% set mercoledi = {1: ['vetro'], 2: ['lattine'], 3: ['vetro'], 4: ['lattine'], 5: ['vetro']} %}
             {% set ns = namespace(giorni=[]) %}
             {% for n in range(14) %}
               {% set g = now().date() + timedelta(days=n) %}
