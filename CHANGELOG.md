@@ -4,6 +4,12 @@ Cosa cambia nel hub ron1n (documentazione, `infra/`, script del server), il
 giorno più recente in alto. Ogni PR aggiunge la sua riga in cima, sotto il
 giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
+## 2026-12-30
+
+- Pasti di oggi da ron1nOS e calendario dei rifiuti in Home Assistant, per le
+  carte nuove del tablet; con i pasti arrivano anche calorie, download e server
+  ([#107](https://github.com/1r0n51uv/ron1n/pull/107))
+
 ## 2026-12-29
 
 - La copertina del gioco in corso sulla PS5 arriva a Home Assistant, per il pannello di casa (INFRA-020) ([#106](https://github.com/1r0n51uv/ron1n/pull/106))

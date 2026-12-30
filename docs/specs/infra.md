@@ -356,6 +356,35 @@ Accettazione:
 - [ ] `sensor.ps5_copertina` dà la copertina del gioco in corso, copiata dalla
       console; se la copia non riesce resta vuota.
 
+### INFRA-021 · Dati di ron1nOS per il pannello
+
+Stato: in corso · Richiesta del proprietario il 2026-12-30
+
+Il pannello all'ingresso mostra i piatti di oggi, cosa scongelare o preparare
+prima, calorie, download e stato del server.
+
+Accettazione:
+
+- [ ] Il tablet riceve i dati da Home Assistant e non ha un token di ron1nOS.
+- [ ] L'API di ron1nOS è aperta in più solo sul server stesso (`127.0.0.1`).
+- [ ] Senza token Home Assistant funziona e quei dati non compaiono.
+- [ ] Le foto delle ricette generate da ron1nOS si copiano in Home Assistant; il
+      token non compare tra i processi né nei log.
+- [ ] Documenti e file non passano da qui.
+
+### INFRA-022 · Raccolta rifiuti
+
+Stato: in corso · Richiesta del proprietario il 2026-12-30
+
+Il pannello all'ingresso dice cosa mettere fuori stasera e nei giorni dopo.
+
+Accettazione:
+
+- [ ] `sensor.rifiuti` dà i tipi da esporre per i prossimi 14 giorni.
+- [ ] Il mercoledì segue la settimana del mese: vetro il primo e il terzo, lattine
+      il secondo e il quarto; il quinto vale come il primo, vetro.
+- [ ] Il calendario si cambia in un file solo, senza aggiornare l'app.
+
 ## Note
 
 - Niente backup, per scelta del 2026-10-22: lo spegnimento non salva nulla. Fa

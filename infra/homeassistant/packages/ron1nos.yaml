@@ -1,0 +1,111 @@
+# I dati di ron1nOS per il pannello all'ingresso (INFRA-021): Home Assistant li
+# legge dall'API e il tablet li riceve da lui, senza avere un token di ron1nOS.
+# L'app li riconosce dal nome: se cambi `name`, aggiorna anche ron1n-home.
+rest:
+  - resource: http://127.0.0.1:8081/api/v1/nutrition/day
+    headers:
+      Authorization: !env_var RON1NOS_AUTH
+    scan_interval: 60
+    sensor:
+      - name: ron1nOS calorie
+        unique_id: ron1nos_calorie
+        unit_of_measurement: kcal
+        availability: "{{ value_json.totals is defined }}"
+        value_template: "{{ value_json.totals.kcal | round }}"
+      - name: ron1nOS calorie obiettivo
+        unique_id: ron1nos_calorie_obiettivo
+        unit_of_measurement: kcal
+        availability: "{{ value_json.quota is defined and value_json.quota is not none }}"
+        value_template: "{{ value_json.quota.kcal | round }}"
+
+  - resource: http://127.0.0.1:8081/api/v1/downloads
+    headers:
+      Authorization: !env_var RON1NOS_AUTH
+    scan_interval: 30
+    sensor:
+      - name: ron1nOS download attivi
+        unique_id: ron1nos_download_attivi
+        availability: "{{ value_json.torrents is defined }}"
+        value_template: "{{ value_json.torrents | selectattr('state', 'eq', 'downloading') | list | count }}"
+      - name: ron1nOS download velocita
+        unique_id: ron1nos_download_velocita
+        unit_of_measurement: B/s
+        availability: "{{ value_json.downloadSpeed is defined }}"
+        value_template: "{{ value_json.downloadSpeed | round }}"
+
+  - resource: http://127.0.0.1:8081/api/v1/server/stats
+    headers:
+      Authorization: !env_var RON1NOS_AUTH
+    scan_interval: 60
+    sensor:
+      - name: ron1nOS server cpu
+        unique_id: ron1nos_server_cpu
+        unit_of_measurement: "%"
+        availability: "{{ value_json.cpu is defined }}"
+        value_template: "{{ value_json.cpu | round }}"
+      - name: ron1nOS server ram
+        unique_id: ron1nos_server_ram
+        unit_of_measurement: "%"
+        availability: "{{ value_json.ram is defined }}"
+        value_template: "{{ value_json.ram | round }}"
+      - name: ron1nOS server disco
+        unique_id: ron1nos_server_disco
+        unit_of_measurement: "%"
+        availability: "{{ value_json.disk is defined }}"
+        value_template: "{{ value_json.disk | round }}"
+
+  # I piatti di oggi e cosa scongelare o preparare (NUT-038 in ron1nOS).
+  - resource: http://127.0.0.1:8081/api/v1/nutrition/panel
+    headers:
+      Authorization: !env_var RON1NOS_AUTH
+    scan_interval: 60
+    sensor:
+      - name: ron1nOS pasti
+        unique_id: ron1nos_pasti
+        icon: mdi:silverware-fork-knife
+        availability: "{{ value_json.meals is defined }}"
+        value_template: "{{ value_json.date }}"
+        json_attributes: [date, meals, tasks]
+
+# Le foto generate da ron1nOS chiedono il token, che il tablet non ha: si copiano
+# in /config/www/ron1nos. Quelle di YAZIO il tablet le scarica da sé.
+shell_command:
+  # Senza shell: con un modello Home Assistant esegue curl direttamente. Il token
+  # curl lo prende dall'ambiente, così non compare tra i processi.
+  ron1nos_foto: >-
+    curl --fail --silent --show-error --max-time 20 --max-filesize 5000000 --create-dirs --remove-on-error
+    --variable %RON1NOS_AUTH --expand-header "Authorization: {{ '{{RON1NOS_AUTH}}' }}"
+    --output /config/www/ron1nos/{{ ricetta }}.jpg
+    http://127.0.0.1:8081/api/v1/nutrition/recipes/{{ ricetta }}/photo
+
+template:
+  - triggers:
+      - trigger: state
+        entity_id: sensor.ron1nos_pasti
+      # All'avvio il primo dato arriva prima che questo ascolti.
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: template
+        value_template: "{{ state_attr('sensor.ron1nos_pasti', 'meals') is not none }}"
+    actions:
+      - variables:
+          # L'id finisce in un percorso: passa solo se ha la forma giusta.
+          foto: >-
+            {{ state_attr('sensor.ron1nos_pasti', 'meals') | map(attribute='imageUrl') | select('string')
+               | select('match', '^/api/v1/nutrition/recipes/[0-9a-f-]{36}/photo([?]v=[0-9]+)?$') | unique | list }}
+      - repeat:
+          for_each: "{{ foto }}"
+          sequence:
+            - action: shell_command.ron1nos_foto
+              data:
+                ricetta: "{{ repeat.item.split('/')[5] }}"
+              continue_on_error: true
+    sensor:
+      # Le foto già copiate: l'app aspetta che la sua ci sia prima di chiederla.
+      - name: ron1nOS foto
+        unique_id: ron1nos_foto
+        icon: mdi:image-multiple
+        state: "{{ foto | count }}"
+        attributes:
+          pronte: "{{ foto }}"

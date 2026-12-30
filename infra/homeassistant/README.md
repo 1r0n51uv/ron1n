@@ -92,6 +92,28 @@ Serve il server FTP acceso sulla PS5, sulla porta 2121. Se è spento, il gioco s
 vede lo stesso, senza copertina. Le immagini stanno in `/config/www/ps5`, che
 Home Assistant serve a chiunque arrivi al suo indirizzo, senza accesso.
 
+## Pasti e dati di ron1nOS
+
+`packages/ron1nos.yaml` legge da ron1nOS i piatti di oggi, cosa scongelare o
+preparare, calorie, download e stato del server (INFRA-021). Il token resta sul
+server: il tablet non lo vede.
+
+1. In ron1nOS, Impostazioni › App iOS, creane uno di nome `casa` e scrivilo in
+   `RON1NOS_TOKEN` del `.env`.
+2. Copia `packages/ron1nos.yaml` in `/config/packages/`, come per i giochi del PC.
+3. `./infra.sh up ron1nos homeassistant`: riavvia entrambi.
+
+Gli avvisi sono le azioni delle ricette, che si scrivono nell'app iOS: per esempio
+"Scongela il pesce", un giorno prima alle 21. Le foto generate da ron1nOS si
+copiano in `/config/www/ron1nos`, che Home Assistant serve senza accesso.
+
+## Raccolta rifiuti
+
+`packages/rifiuti.yaml` ha il calendario di cosa mettere fuori ogni sera
+(INFRA-022). Copialo in `/config/packages/` e riavvia Home Assistant. Per cambiare
+un giorno si modifica il file, poi Strumenti per sviluppatori › YAML › Entità
+modello.
+
 ## Dati e aggiornamenti
 
 Configurazione, utenti e storico stanno nel volume `homeassistant_config`, le
