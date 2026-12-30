@@ -8,7 +8,7 @@ giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
 - Pasti di oggi da ron1nOS e calendario dei rifiuti in Home Assistant, per le
   carte nuove del tablet; con i pasti arrivano anche calorie, download e server
-  ([#PR](https://github.com/1r0n51uv/ron1n/pull/PR))
+  ([#107](https://github.com/1r0n51uv/ron1n/pull/107))
 
 ## 2026-12-29
 
