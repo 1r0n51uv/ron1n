@@ -1,0 +1,30 @@
+# La raccolta dei rifiuti sul pannello di casa (INFRA-022): cosa mettere fuori la
+# sera, per i prossimi 14 giorni. Per cambiare un giorno basta questo file.
+#
+# I tipi che l'app conosce, ognuno con la sua icona: plastica, carta, umido,
+# vetro, lattine, indifferenziato.
+template:
+  - sensor:
+      - name: Rifiuti
+        unique_id: rifiuti
+        icon: mdi:recycle
+        # Il giorno a cui è aggiornato: a mezzanotte cambia da solo.
+        state: "{{ now().date().isoformat() }}"
+        attributes:
+          giorni: >-
+            {% set settimana = {
+              1: ['plastica'],
+              2: ['carta', 'umido'],
+              4: ['plastica', 'umido'],
+              5: ['indifferenziato'],
+              7: ['umido'],
+            } %}
+            {# Il mercoledì dipende da quale è nel mese; il quinto non ha raccolta. #}
+            {% set mercoledi = {1: ['vetro'], 2: ['lattine'], 3: ['vetro'], 4: ['lattine']} %}
+            {% set ns = namespace(giorni=[]) %}
+            {% for n in range(14) %}
+              {% set g = now().date() + timedelta(days=n) %}
+              {% set tipi = mercoledi.get((g.day - 1) // 7 + 1, []) if g.isoweekday() == 3 else settimana.get(g.isoweekday(), []) %}
+              {% set ns.giorni = ns.giorni + [{'data': g.isoformat(), 'tipi': tipi}] %}
+            {% endfor %}
+            {{ ns.giorni }}
