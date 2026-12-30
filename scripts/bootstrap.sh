@@ -655,9 +655,16 @@ ask_stack_env() {
       pyload:DOWNLOADS_DIR)
         val=$(env_get "$INFRA_DIR/torrent/.env" "$key")
         ;;
-      ios:GITHUB_TOKEN | tunnel:TUNNEL_TOKEN | homeassistant:RON1NOS_TOKEN)
+      ios:GITHUB_TOKEN | tunnel:TUNNEL_TOKEN | homeassistant:RON1NOS_TOKEN | homeassistant:PS5_CODICE)
         env_help "$tmp" "$key" >/dev/tty
         ask_secret "$key (invio = vuoto)"
+        val=$REPLY
+        ;;
+      mqtt:PS5_IP)
+        # La stessa di Home Assistant, se il suo .env c'è già.
+        env_help "$tmp" "$key" >/dev/tty
+        d=$(env_get "$INFRA_DIR/homeassistant/.env" PS5_IP 2>/dev/null) || d=
+        ask "$key" "$d"
         val=$REPLY
         ;;
       ios:IOS_URL)

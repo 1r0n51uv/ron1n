@@ -63,8 +63,8 @@ passi da un'app sulla console.
 
 - Con `power_actions` a `true` compaiono i pulsanti di riposo e spegnimento. Lo
   spegnimento toglie il jailbreak fino al prossimo exploit.
-- In riposo la console risulta non disponibile, e da Home Assistant non si può
-  svegliare.
+- In riposo la console risulta non disponibile. Per svegliarla dal pannello c'è
+  `script.accendi_ps5` ([README](../homeassistant/README.md#accendere-pc-e-ps5)).
 - MQTT viaggia in chiaro sulla rete di casa. Chi ha la password `ps5` può scrivere
   solo valori e dispositivi MQTT, non leggere il resto.
 - `ps5-exporter` apre sulla console la porta 9100, senza password e in sola

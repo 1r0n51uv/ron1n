@@ -6,6 +6,8 @@ giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
 ## 2026-12-30
 
+- Dal pannello di casa si accendono il PC, con Wake-on-LAN, e la PS5 dal riposo
+  (INFRA-023) ([#108](https://github.com/1r0n51uv/ron1n/pull/108))
 - Pasti di oggi da ron1nOS e calendario dei rifiuti in Home Assistant, per le
   carte nuove del tablet; con i pasti arrivano anche calorie, download e server
   ([#107](https://github.com/1r0n51uv/ron1n/pull/107))
