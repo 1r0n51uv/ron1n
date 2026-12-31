@@ -385,6 +385,20 @@ Accettazione:
       il secondo e il quarto; il quinto vale come il primo, vetro.
 - [ ] Il calendario si cambia in un file solo, senza aggiornare l'app.
 
+### INFRA-023 · Accendere PC e PS5 dal pannello
+
+Stato: in corso · Richiesta del proprietario il 2026-12-30
+
+Dal pannello all'ingresso si accendono il PC dei giochi e la PS5.
+
+Accettazione:
+
+- [ ] `script.accendi_pc` accende il PC con Wake-on-LAN.
+- [ ] `script.accendi_ps5` sveglia la PS5 dal riposo; senza indirizzo o codice dà un
+      errore che dice cosa manca.
+- [ ] MAC, indirizzo e codice stanno solo nel `.env`, e il codice non compare tra i
+      processi.
+
 ## Note
 
 - Niente backup, per scelta del 2026-10-22: lo spegnimento non salva nulla. Fa

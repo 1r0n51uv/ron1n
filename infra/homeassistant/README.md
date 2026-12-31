@@ -92,6 +92,29 @@ Serve il server FTP acceso sulla PS5, sulla porta 2121. Se è spento, il gioco s
 vede lo stesso, senza copertina. Le immagini stanno in `/config/www/ps5`, che
 Home Assistant serve a chiunque arrivi al suo indirizzo, senza accesso.
 
+## Accendere PC e PS5
+
+`packages/accendi.yaml` porta `script.accendi_pc` e `script.accendi_ps5`: il pannello
+di casa mostra "Accendi" quando il PC o la console sono spenti (INFRA-023).
+
+1. Copia `packages/accendi.yaml` e `packages/accendi_ps5.py` in `/config/packages/`,
+   come per i giochi del PC. Se ti serve uno solo dei due, togli l'altro script.
+2. **PC**: attiva Wake-on-LAN nel BIOS e nella scheda di rete, e scrivi il suo MAC
+   in `CONSOLE_MAC` nel `.env`. Conviene il cavo: via Wi-Fi spesso non funziona.
+3. **PS5**: in Impostazioni › Sistema › Risparmio energetico › Funzioni disponibili
+   in modalità di riposo, attiva la connessione a Internet e l'accensione dalla
+   rete. In Sistema › Riproduzione remota attivala, poi scrivi l'indirizzo della
+   console in `PS5_IP` e il codice in `PS5_CODICE`.
+4. `./infra.sh up homeassistant`.
+
+Il codice della PS5 si ottiene una volta sola, collegandosi alla console come fa
+PS Remote Play, per esempio con [chiaki-ng](https://github.com/streetpea/chiaki-ng) o
+[pyremoteplay](https://pypi.org/project/pyremoteplay/): è il numero che si ricava da
+`RegistKey`. Chi lo conosce, in casa, può accendere la console: non va nel repo.
+
+La PS5 si accende solo dal riposo. Da spenta non ascolta la rete, e serve il
+controller o il tasto.
+
 ## Pasti e dati di ron1nOS
 
 `packages/ron1nos.yaml` legge da ron1nOS i piatti di oggi, cosa scongelare o

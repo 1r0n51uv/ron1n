@@ -1,0 +1,30 @@
+# Accendere il PC dei giochi e la PS5 dal pannello di casa (INFRA-023). L'app
+# mostra "Accendi" solo se questi script ci sono: se cambi il nome, aggiorna
+# anche ron1n-home. Togli quello che non ti serve.
+#
+# Indirizzi e codice stanno nel .env, perché il repo è pubblico.
+wake_on_lan:
+
+script:
+  accendi_pc:
+    alias: Accendi il PC
+    icon: mdi:desktop-tower
+    sequence:
+      - action: wake_on_lan.send_magic_packet
+        data:
+          mac: !env_var CONSOLE_MAC
+
+  # Solo dal riposo: da spenta la PS5 non ascolta la rete.
+  accendi_ps5:
+    alias: Accendi la PS5
+    icon: mdi:sony-playstation
+    sequence:
+      - action: shell_command.accendi_ps5
+        response_variable: esito
+      - if: "{{ esito.returncode != 0 }}"
+        then:
+          - stop: "La PS5 non si può accendere: {{ esito.stderr }}"
+            error: true
+
+shell_command:
+  accendi_ps5: python3 /config/packages/accendi_ps5.py
