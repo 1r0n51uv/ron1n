@@ -69,7 +69,7 @@ script:
           - action: script.accendi_tv
             continue_on_error: true
           - wait_template: "{{ states(tv) not in spenta }}"
-            timeout: "00:01:00"
+            timeout: "00:01:30"
             continue_on_timeout: false
           - delay: "00:00:05"
       - action: androidtv.adb_command
