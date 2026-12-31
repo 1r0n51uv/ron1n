@@ -4,6 +4,12 @@ Cosa cambia nel hub ron1n (documentazione, `infra/`, script del server), il
 giorno più recente in alto. Ogni PR aggiunge la sua riga in cima, sotto il
 giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
+## 2026-12-31
+
+- Il PC si accende dal pannello con la sua presa smart, non più con Wake-on-LAN,
+  e la presa si spegne da sola dopo il PC
+  (INFRA-023) ([#109](https://github.com/1r0n51uv/ron1n/pull/109))
+
 ## 2026-12-30
 
 - Dal pannello di casa si accendono il PC, con Wake-on-LAN, e la PS5 dal riposo
