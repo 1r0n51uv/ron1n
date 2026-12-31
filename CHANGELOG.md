@@ -8,7 +8,7 @@ giorno del merge ([flusso](docs/flusso-sviluppo.md#changelog)).
 
 - Il play dal pannello a TV spenta: `accendi_tv` ripete il segnale di accensione
   finché la TV risponde, e `tv_riproduci` la aspetta di più (INFRA-019)
-  ([#109](https://github.com/1r0n51uv/ron1n/pull/109))
+  ([#110](https://github.com/1r0n51uv/ron1n/pull/110))
 
 ## 2026-12-30
 
