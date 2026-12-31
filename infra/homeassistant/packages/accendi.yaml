@@ -2,17 +2,25 @@
 # mostra "Accendi" solo se questi script ci sono: se cambi il nome, aggiorna
 # anche ron1n-home. Togli quello che non ti serve.
 #
-# Indirizzi e codice stanno nel .env, perché il repo è pubblico.
-wake_on_lan:
+# Presa, indirizzo e codice stanno nel .env, perché il repo è pubblico.
 
 script:
+  # Il PC parte da solo quando gli torna la corrente: la presa resta accesa.
   accendi_pc:
     alias: Accendi il PC
     icon: mdi:desktop-tower
     sequence:
-      - action: wake_on_lan.send_magic_packet
-        data:
-          mac: !env_var CONSOLE_MAC
+      - variables:
+          presa: !env_var CONSOLE_PRESA
+      # Con la presa già accesa il PC non riparte, e spegnerla potrebbe togliere
+      # corrente a un PC in uso o in sospensione.
+      - if: "{{ not is_state(presa, 'off') }}"
+        then:
+          - stop: "Il PC non si può accendere: la presa è già accesa o non risponde"
+            error: true
+      - action: switch.turn_on
+        target:
+          entity_id: "{{ presa }}"
 
   # Solo dal riposo: da spenta la PS5 non ascolta la rete.
   accendi_ps5:

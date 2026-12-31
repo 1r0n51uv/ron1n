@@ -17,8 +17,8 @@ services:
       TZ: Europe/Rome
       # Per packages/ron1nos.yaml. Senza token i suoi sensori restano non disponibili.
       RON1NOS_AUTH: Bearer ${RON1NOS_TOKEN:-assente}
-      # Per packages/accendi.yaml. Vuoti, accendere dà un errore.
-      CONSOLE_MAC: ${CONSOLE_MAC:-}
+      # Per packages/accendi.yaml. Vuoti, non si accende niente.
+      CONSOLE_PRESA: ${CONSOLE_PRESA:-}
       PS5_IP: ${PS5_IP:-}
       PS5_CODICE: ${PS5_CODICE:-}
     volumes:
