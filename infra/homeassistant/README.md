@@ -102,6 +102,10 @@ di casa mostra "Accendi" quando il PC o la console sono spenti (INFRA-023).
 2. **PC**: attaccalo a una presa smart e scrivi la sua entità in `CONSOLE_PRESA` nel
    `.env`. Nel BIOS imposta l'accensione al ritorno della corrente. Lo script accende
    la presa e non la spegne mai: se è già accesa non fa niente e lo scrive nel registro.
+   Con il suo sensore di potenza in `CONSOLE_POTENZA`, la presa si spegne da sola
+   circa 3 minuti dopo il PC, fino a 6 se c0n50le era aperto, ed è pronta per la
+   volta dopo. Disattiva la sospensione in Windows: a PC sospeso la presa gli
+   toglierebbe corrente e si perderebbe il lavoro aperto.
 3. **PS5**: in Impostazioni › Sistema › Risparmio energetico › Funzioni disponibili
    in modalità di riposo, attiva la connessione a Internet e l'accensione dalla
    rete. In Sistema › Riproduzione remota attivala, poi scrivi l'indirizzo della

@@ -36,3 +36,25 @@ script:
 
 shell_command:
   accendi_ps5: python3 /config/packages/accendi_ps5.py
+
+# Spento il PC, toglie corrente alla presa: così "Accendi" la trova spenta e il
+# PC riparte. I watt da soli possono restare fermi e sensor.console_pc può dire
+# "spenta" anche a PC acceso, quindi servono entrambi; i 3 minuti lasciano al PC
+# il tempo di avviarsi. Un PC in sospensione consuma quasi zero come da spento, e
+# perderebbe il lavoro aperto.
+automation:
+  - id: spegni_presa_pc
+    alias: Spegni la presa del PC
+    trigger_variables:
+      presa: !env_var CONSOLE_PRESA
+      potenza: !env_var CONSOLE_POTENZA
+    triggers:
+      - trigger: template
+        value_template: >-
+          {{ is_state(presa, 'on') and states(potenza) | float(999) < 10
+             and states('sensor.console_pc') not in ['in_gioco', 'aperta'] }}
+        for: "00:03:00"
+    actions:
+      - action: switch.turn_off
+        target:
+          entity_id: "{{ presa }}"

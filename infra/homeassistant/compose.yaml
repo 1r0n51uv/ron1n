@@ -19,6 +19,7 @@ services:
       RON1NOS_AUTH: Bearer ${RON1NOS_TOKEN:-assente}
       # Per packages/accendi.yaml. Vuoti, non si accende niente.
       CONSOLE_PRESA: ${CONSOLE_PRESA:-}
+      CONSOLE_POTENZA: ${CONSOLE_POTENZA:-}
       PS5_IP: ${PS5_IP:-}
       PS5_CODICE: ${PS5_CODICE:-}
     volumes:
