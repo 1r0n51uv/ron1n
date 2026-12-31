@@ -76,7 +76,42 @@ c'è nel player, e il pannello lo mostra, lo comanda e fa ripartire un titolo
    incolla `http://<IP del server>:8123/api/webhook/<valore>`.
 
 Per far partire un titolo a TV spenta serve anche `script.accendi_tv`, che la
-sveglia e finisce quando è accesa.
+sveglia e finisce quando è accesa. Un solo segnale Wake-on-LAN a volte si perde:
+lo script lo ripete finché la TV risponde. Si crea dall'interfaccia, con il
+pulsante dell'integrazione Wake on LAN e il nome della propria TV:
+
+```yaml
+alias: Accendi TV
+mode: single
+variables:
+  spenta: ['off', standby, unavailable, unknown]
+sequence:
+  - repeat:
+      while: "{{ states('media_player.LA_TUA_TV') in spenta and repeat.index <= 18 }}"
+      sequence:
+        - action: button.press
+          target:
+            entity_id: button.IL_TUO_PULSANTE
+        - if: "{{ states('media_player.LA_TUA_TV') in ['off', 'standby'] }}"
+          then:
+            - action: media_player.turn_on
+              target:
+                entity_id: media_player.LA_TUA_TV
+              continue_on_error: true
+        # Ripartito a TV spenta, Home Assistant la cerca sempre più di rado.
+        - if: "{{ repeat.index in [3, 8, 13] and states('media_player.LA_TUA_TV') in ['unavailable', 'unknown'] }}"
+          then:
+            - action: homeassistant.reload_config_entry
+              target:
+                entity_id: media_player.LA_TUA_TV
+              continue_on_error: true
+        - wait_template: "{{ states('media_player.LA_TUA_TV') not in spenta }}"
+          timeout: '00:00:05'
+  - if: "{{ states('media_player.LA_TUA_TV') in spenta }}"
+    then:
+      - stop: La TV non si è accesa
+        error: true
+```
 
 ## Copertina del gioco sulla PS5
 
