@@ -12,6 +12,14 @@ script:
     sequence:
       - variables:
           presa: !env_var CONSOLE_PRESA
+          potenza: !env_var CONSOLE_POTENZA
+      # Il PC è stato appena spento: fra poco l'automazione qui sotto toglie
+      # corrente alla presa, e da lì può ripartire.
+      - if: "{{ is_state(presa, 'on') and states(potenza) | float(999) < 10 }}"
+        then:
+          - wait_template: "{{ is_state(presa, 'off') }}"
+            timeout: "00:04:00"
+          - delay: "00:00:10"
       # Con la presa già accesa il PC non riparte, e spegnerla potrebbe togliere
       # corrente a un PC in uso o in sospensione.
       - if: "{{ not is_state(presa, 'off') }}"
@@ -33,6 +41,13 @@ script:
         then:
           - stop: "La PS5 non si può accendere: {{ esito.stderr }}"
             error: true
+
+# Il PC lo spegne c0n50le quando vede premuto questo pulsante. Togliere corrente
+# alla presa lo spegnerebbe di colpo.
+input_button:
+  c0n50le_spegni_pc:
+    name: Spegni il PC
+    icon: mdi:power
 
 shell_command:
   accendi_ps5: python3 /config/packages/accendi_ps5.py

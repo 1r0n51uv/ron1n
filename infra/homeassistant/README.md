@@ -127,7 +127,7 @@ Serve il server FTP acceso sulla PS5, sulla porta 2121. Se è spento, il gioco s
 vede lo stesso, senza copertina. Le immagini stanno in `/config/www/ps5`, che
 Home Assistant serve a chiunque arrivi al suo indirizzo, senza accesso.
 
-## Accendere PC e PS5
+## Accendere e spegnere PC e PS5
 
 `packages/accendi.yaml` porta `script.accendi_pc` e `script.accendi_ps5`: il pannello
 di casa mostra "Accendi" quando il PC o la console sono spenti (INFRA-023).
@@ -141,6 +141,9 @@ di casa mostra "Accendi" quando il PC o la console sono spenti (INFRA-023).
    circa 3 minuti dopo il PC, fino a 6 se c0n50le era aperto, ed è pronta per la
    volta dopo. Disattiva la sospensione in Windows: a PC sospeso la presa gli
    toglierebbe corrente e si perderebbe il lavoro aperto.
+   Per spegnerlo c'è `input_button.c0n50le_spegni_pc`: lo legge c0n50le (0.5.4 o
+   successiva), se è aperto e ha il token di Home Assistant in Sistema › Widget. Il
+   PC si spegne 30 secondi dopo, anche con un gioco in corso.
 3. **PS5**: in Impostazioni › Sistema › Risparmio energetico › Funzioni disponibili
    in modalità di riposo, attiva la connessione a Internet e l'accensione dalla
    rete. In Sistema › Riproduzione remota attivala, poi scrivi l'indirizzo della

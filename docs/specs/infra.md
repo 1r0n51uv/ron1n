@@ -385,7 +385,7 @@ Accettazione:
       il secondo e il quarto; il quinto vale come il primo, vetro.
 - [ ] Il calendario si cambia in un file solo, senza aggiornare l'app.
 
-### INFRA-023 · Accendere PC e PS5 dal pannello
+### INFRA-023 · Accendere e spegnere PC e PS5 dal pannello
 
 Stato: in corso · Richiesta del proprietario il 2026-12-30
 
@@ -394,9 +394,11 @@ Dal pannello all'ingresso si accendono il PC dei giochi e la PS5.
 Accettazione:
 
 - [ ] `script.accendi_pc` accende il PC dalla sua presa smart, e non la spegne mai; con
-      la presa già accesa non fa niente e lo scrive nel registro.
+      la presa già accesa non fa niente e lo scrive nel registro, tranne se il PC è
+      appena stato spento: allora aspetta la presa e lo riaccende.
 - [ ] Spento il PC, la presa si spegne da sola entro pochi minuti; mai mentre consuma
       o mentre c0n50le è aperto.
+- [ ] `input_button.c0n50le_spegni_pc` fa spegnere il PC in modo pulito da c0n50le.
 - [ ] `script.accendi_ps5` sveglia la PS5 dal riposo; senza indirizzo o codice dà un
       errore che dice cosa manca.
 - [ ] Presa, indirizzo e codice stanno solo nel `.env`, e il codice non compare tra i
